@@ -11,7 +11,12 @@ function rethrowIfNextNavigation(error: unknown) {
   }
 }
 
-export default async function StudentDashboardPage() {
+type StudentDashboardPageProps = {
+  searchParams: Promise<{ view?: string }>;
+};
+
+export default async function StudentDashboardPage({ searchParams }: StudentDashboardPageProps) {
+  const { view } = await searchParams;
   let data: Awaited<ReturnType<typeof loadStudentDashboardData>> | null = null;
   let errorMessage: string | null = null;
 
@@ -31,5 +36,5 @@ export default async function StudentDashboardPage() {
     );
   }
 
-  return <StudentDashboardView {...data!} />;
+  return <StudentDashboardView {...data!} view={view} />;
 }
