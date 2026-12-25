@@ -25,8 +25,3 @@ export function isTeacherProfile(
 ) {
   return isTeacherUser(profile, user);
 }
-
-/** @deprecated Role sync runs via syncUserRole on login/callback. */
-export async function ensureTeacherProfileRole() {
-  // Intentionally empty — kept for call-site compatibility during migration.
-}
