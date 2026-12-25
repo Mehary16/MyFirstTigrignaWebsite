@@ -8,7 +8,7 @@ import { createServerSupabaseClient } from '../../../../lib/supabaseServer';
 
 function isMissingKahootTable(message: string) {
   return (
-    message.includes('kahoot_live') &&
+    (message.includes('kahoot_live') || message.includes('kahoot_session_questions')) &&
     (message.includes('does not exist') ||
       message.includes('Could not find the table') ||
       message.includes('schema cache'))
@@ -16,7 +16,9 @@ function isMissingKahootTable(message: string) {
 }
 
 function kahootSetupMessage() {
-  return 'Run supabase/FIX_KAHOOT_LIVE.sql in the Supabase SQL Editor, then refresh and try again.';
+  return (
+    'Live quiz tables are not set up in Supabase yet. In your Supabase project: SQL Editor → New query → paste the contents of supabase/FIX_KAHOOT_LIVE.sql from this website project → Run. Then refresh this page. (Optional: run supabase/FIX_KAHOOT_REALTIME.sql for faster live updates.)'
+  );
 }
 
 export async function GET(request: Request) {
