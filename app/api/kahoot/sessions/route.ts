@@ -20,7 +20,7 @@ function isMissingKahootTable(message: string) {
 function kahootSetupMessage(detail?: string) {
   if (detail && isSchemaCacheKahootError(detail)) {
     return (
-      'Supabase sees the Kahoot tables but the API cache is stale. In SQL Editor run supabase/FIX_KAHOOT_VERIFY.sql (or: NOTIFY pgrst, ''reload schema'';), wait 10 seconds, hard-refresh this page. If VERIFY shows false, run FIX_KAHOOT_LIVE.sql first.'
+      "Supabase sees the Kahoot tables but the API cache is stale. In SQL Editor run supabase/FIX_KAHOOT_VERIFY.sql (or: NOTIFY pgrst, 'reload schema';), wait 10 seconds, hard-refresh this page. If VERIFY shows false, run FIX_KAHOOT_LIVE.sql first."
     );
   }
   return (
