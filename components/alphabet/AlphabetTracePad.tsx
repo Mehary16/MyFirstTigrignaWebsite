@@ -80,15 +80,7 @@ export default function AlphabetTracePad({ character, transliteration, accent, o
   }, [character, drawStrokePath]);
 
   useEffect(() => {
-    strokesRef.current = [];
-    currentStrokeRef.current = null;
     redrawCanvas();
-    setStrokeCount(0);
-    setHasDrawn(false);
-    practicedRef.current = false;
-  }, [character, redrawCanvas]);
-
-  useEffect(() => {
     const onResize = () => redrawCanvas();
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);

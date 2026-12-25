@@ -162,6 +162,7 @@ export default async function TeacherDashboardPage({
       <DashboardAlphabetCard href="/teacher/alphabet" roleLabel="Teacher" />
 
       <TeacherDashboardShell
+        key={tab ?? 'overview'}
         studentList={studentList}
         studentCount={studentCount ?? studentList.length}
         studentOptions={studentOptions}

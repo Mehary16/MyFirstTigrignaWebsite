@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { normalizeClassGrade, type ClassGrade } from '../lib/classGrades';
 import { deleteLessonMaterialFile } from '../lib/lessonMaterials';
@@ -53,11 +54,15 @@ function MaterialOpenPanel({ material }: { material: MaterialRow }) {
       )}
 
       {material.file_url && material.material_category === 'document' && isImageMaterial(material) && (
-        <img
-          src={material.file_url}
-          alt={material.file_name ?? material.title}
-          className="max-h-[28rem] w-full max-w-xl rounded-2xl border border-slate-200 object-contain"
-        />
+        <div className="relative max-h-[28rem] min-h-[12rem] w-full max-w-xl">
+          <Image
+            src={material.file_url}
+            alt={material.file_name ?? material.title}
+            fill
+            unoptimized
+            className="rounded-2xl border border-slate-200 object-contain"
+          />
+        </div>
       )}
 
       {material.file_url && material.material_category === 'document' && isPdfMaterial(material) && (
@@ -104,7 +109,19 @@ export default function TeacherMaterialList({ category, initialMaterials }: Teac
     () => initialMaterials.filter((item) => normalizeMaterialCategory(item.material_category) === category),
     [initialMaterials, category]
   );
+  const materialsSignature = useMemo(
+    () =>
+      filteredMaterials
+        .map((item) => `${item.id}|${item.title}|${item.external_link ?? ''}|${item.file_url ?? ''}|${item.class_grade ?? ''}`)
+        .join(';'),
+    [filteredMaterials]
+  );
   const [materials, setMaterials] = useState(filteredMaterials);
+  const [prevMaterialsSignature, setPrevMaterialsSignature] = useState(materialsSignature);
+  if (materialsSignature !== prevMaterialsSignature) {
+    setPrevMaterialsSignature(materialsSignature);
+    setMaterials(filteredMaterials);
+  }
   const [openId, setOpenId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
@@ -113,18 +130,6 @@ export default function TeacherMaterialList({ category, initialMaterials }: Teac
   const [busyId, setBusyId] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [editFeedback, setEditFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-
-  const materialsSignature = useMemo(
-    () =>
-      filteredMaterials
-        .map((item) => `${item.id}|${item.title}|${item.external_link ?? ''}|${item.file_url ?? ''}|${item.class_grade ?? ''}`)
-        .join(';'),
-    [filteredMaterials]
-  );
-
-  useEffect(() => {
-    setMaterials(filteredMaterials);
-  }, [materialsSignature, filteredMaterials]);
 
   const handleOpen = (id: string) => {
     setOpenId((current) => (current === id ? null : id));

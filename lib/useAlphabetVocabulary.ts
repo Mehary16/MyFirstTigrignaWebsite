@@ -3,10 +3,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AlphabetVocabularyWord } from './alphabetVocabulary';
 
+type VocabularySnapshot = {
+  familyId: string;
+  words: AlphabetVocabularyWord[];
+  error: string | null;
+};
+
 export function useAlphabetVocabulary(familyId: string) {
-  const [words, setWords] = useState<AlphabetVocabularyWord[]>([]);
-  const [ready, setReady] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [snapshot, setSnapshot] = useState<VocabularySnapshot | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -16,25 +20,42 @@ export function useAlphabetVocabulary(familyId: string) {
       const payload = (await response.json()) as { words?: AlphabetVocabularyWord[]; error?: string };
 
       if (!response.ok) {
-        setWords([]);
-        setError(payload.error ?? 'Could not load practice words.');
+        setSnapshot({
+          familyId,
+          words: [],
+          error: payload.error ?? 'Could not load practice words.'
+        });
         return;
       }
 
-      setWords(payload.words ?? []);
-      setError(null);
+      setSnapshot({
+        familyId,
+        words: payload.words ?? [],
+        error: null
+      });
     } catch {
-      setWords([]);
-      setError('Could not load practice words.');
-    } finally {
-      setReady(true);
+      setSnapshot({
+        familyId,
+        words: [],
+        error: 'Could not load practice words.'
+      });
     }
   }, [familyId]);
 
   useEffect(() => {
-    setReady(false);
-    void refresh();
+    let cancelled = false;
+    void (async () => {
+      await refresh();
+      if (cancelled) return;
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [refresh]);
+
+  const ready = snapshot !== null && snapshot.familyId === familyId;
+  const words = ready ? snapshot.words : [];
+  const error = ready ? snapshot.error : null;
 
   return { words, ready, error, refresh };
 }

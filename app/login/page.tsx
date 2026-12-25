@@ -181,6 +181,43 @@ const LOGIN_COPY: Record<
 
 const LOCALE_STORAGE_KEY = 'login-locale';
 
+function readStoredLoginLocale(): LoginLocale {
+  if (typeof window === 'undefined') return 'en';
+  const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+  return stored === 'ti' ? 'ti' : 'en';
+}
+
+function readLoginQueryParams(locale: LoginLocale) {
+  if (typeof window === 'undefined') {
+    return {
+      mode: 'signIn' as const,
+      accountType: 'Student' as const,
+      error: null as string | null,
+      cleanErrorFromUrl: false
+    };
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const copy = LOGIN_COPY[locale];
+  const modeParam = params.get('mode');
+  const accountTypeParam = params.get('accountType');
+  const errorParam = params.get('error');
+
+  let error: string | null = null;
+  if (errorParam === 'email-confirmation-failed') {
+    error = copy.emailConfirmFailed;
+  } else if (errorParam === 'password-reset-failed') {
+    error = copy.passwordResetFailed;
+  }
+
+  return {
+    mode: modeParam === 'signup' ? ('signUp' as const) : ('signIn' as const),
+    accountType: accountTypeParam === 'Parent' ? ('Parent' as const) : ('Student' as const),
+    error,
+    cleanErrorFromUrl: Boolean(errorParam)
+  };
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const supabase = useMemo(() => createBrowserSupabaseClient(), []);
@@ -188,53 +225,26 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [mode, setMode] = useState<'signIn' | 'signUp'>('signIn');
-  const [accountType, setAccountType] = useState<'Student' | 'Parent'>('Student');
+  const [locale, setLocale] = useState<LoginLocale>(readStoredLoginLocale);
+  const [mode, setMode] = useState<'signIn' | 'signUp'>(() => readLoginQueryParams(readStoredLoginLocale()).mode);
+  const [accountType, setAccountType] = useState<'Student' | 'Parent'>(
+    () => readLoginQueryParams(readStoredLoginLocale()).accountType
+  );
   const [classGrade, setClassGrade] = useState<ClassGrade | ''>('Grade 1');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => readLoginQueryParams(readStoredLoginLocale()).error);
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [locale, setLocale] = useState<LoginLocale>('en');
 
   const copy = LOGIN_COPY[locale];
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (stored === 'en' || stored === 'ti') {
-      setLocale(stored);
-    }
-  }, []);
-
-  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const modeParam = params.get('mode');
-    const accountTypeParam = params.get('accountType');
-    const errorParam = params.get('error');
-
-    if (modeParam === 'signup') {
-      setMode('signUp');
-    } else if (modeParam === 'signin') {
-      setMode('signIn');
-    }
-
-    if (accountTypeParam === 'Student' || accountTypeParam === 'Parent') {
-      setAccountType(accountTypeParam);
-    }
-
-    if (errorParam === 'email-confirmation-failed') {
-      setError(copy.emailConfirmFailed);
-      params.delete('error');
-      const nextQuery = params.toString();
-      window.history.replaceState({}, '', nextQuery ? `/login?${nextQuery}` : '/login');
-    }
-    if (errorParam === 'password-reset-failed') {
-      setError(copy.passwordResetFailed);
-      params.delete('error');
-      const nextQuery = params.toString();
-      window.history.replaceState({}, '', nextQuery ? `/login?${nextQuery}` : '/login');
-    }
-  }, [copy.emailConfirmFailed, copy.passwordResetFailed]);
+    if (!params.get('error')) return;
+    params.delete('error');
+    const nextQuery = params.toString();
+    window.history.replaceState({}, '', nextQuery ? `/login?${nextQuery}` : '/login');
+  }, []);
 
   const switchLocale = (next: LoginLocale) => {
     setLocale(next);

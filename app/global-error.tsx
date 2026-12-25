@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 import { captureClientError } from '../lib/errorMonitoring';
 
 export default function GlobalError({
@@ -36,12 +37,12 @@ export default function GlobalError({
             >
               Try again
             </button>
-            <a
+            <Link
               href="/"
               className="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
               Go home
-            </a>
+            </Link>
           </div>
         </main>
       </body>

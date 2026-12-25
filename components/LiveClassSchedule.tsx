@@ -1,3 +1,7 @@
+'use client';
+
+import { useState } from 'react';
+import { filterRelevantLiveClasses } from '../lib/liveClassWindow';
 import type { LiveClassRow } from './TeacherLiveClassManager';
 
 type LiveClassScheduleProps = {
@@ -6,8 +10,8 @@ type LiveClassScheduleProps = {
 };
 
 export default function LiveClassSchedule({ classes, title = 'Upcoming Live Classes' }: LiveClassScheduleProps) {
-  const now = Date.now();
-  const upcoming = classes.filter((item) => new Date(item.scheduled_at).getTime() >= now - item.duration_minutes * 60 * 1000);
+  const [referenceTime] = useState(() => Date.now());
+  const upcoming = filterRelevantLiveClasses(classes, referenceTime);
   const sorted = [...upcoming].sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at));
 
   return (

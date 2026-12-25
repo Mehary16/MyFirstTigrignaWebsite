@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { getAttachmentDownloadHref, getAttachmentOpenHref } from '../lib/attachments';
 import type { AssignmentRow } from './TeacherAssignmentManager';
 import { getFileExtension, inferMediaKind } from '../lib/teacherMaterials';
@@ -36,11 +37,15 @@ function AssignmentOpenPanel({ assignment }: { assignment: AssignmentRow }) {
       )}
 
       {mediaKind === 'file' && isImageAssignment(assignment) && (
-        <img
-          src={assignment.file_url}
-          alt={assignment.file_name ?? assignment.title}
-          className="max-h-[28rem] w-full rounded-2xl border border-slate-200 bg-white object-contain"
-        />
+        <div className="relative max-h-[28rem] min-h-[12rem] w-full">
+          <Image
+            src={assignment.file_url}
+            alt={assignment.file_name ?? assignment.title}
+            fill
+            unoptimized
+            className="rounded-2xl border border-slate-200 bg-white object-contain"
+          />
+        </div>
       )}
 
       {mediaKind === 'file' && isPdfAssignment(assignment) && (
@@ -71,7 +76,7 @@ type StudentAssignmentsListProps = {
 
 export default function StudentAssignmentsList({ assignments, submittedAssignmentIds }: StudentAssignmentsListProps) {
   const submittedSet = new Set(submittedAssignmentIds);
-  const now = Date.now();
+  const [referenceTime] = useState(() => Date.now());
   const [openId, setOpenId] = useState<string | null>(null);
 
   if (!assignments.length) return null;
@@ -83,7 +88,8 @@ export default function StudentAssignmentsList({ assignments, submittedAssignmen
       <div className="mt-4 space-y-3">
         {assignments.map((assignment) => {
           const isSubmitted = submittedSet.has(assignment.id);
-          const isOverdue = assignment.due_date && new Date(assignment.due_date).getTime() < now && !isSubmitted;
+          const isOverdue =
+            assignment.due_date && new Date(assignment.due_date).getTime() < referenceTime && !isSubmitted;
           const openHref = getAttachmentOpenHref(assignment);
           const downloadHref = getAttachmentDownloadHref(assignment);
 

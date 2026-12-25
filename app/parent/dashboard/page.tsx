@@ -23,9 +23,14 @@ import {
 } from '../../../lib/safeQueries';
 import { filterItemsByClassGrades, normalizeClassGrade, type ClassGrade } from '../../../lib/classGrades';
 import { buildParentTodaySummary, countHomeworkMissing } from '../../../lib/dashboardToday';
+import { countRelevantLiveClasses } from '../../../lib/liveClassWindow';
 import { createServerSupabaseClient } from '../../../lib/supabaseServer';
 import { getUserRole } from '../../../lib/roleAuth';
 import { dashboardPathForRole } from '../../../lib/routes';
+
+function countParentUpcomingClasses(liveClasses: { scheduled_at: string; duration_minutes: number }[]) {
+  return countRelevantLiveClasses(liveClasses, Date.now());
+}
 
 type ChildSummary = {
   id: string;
@@ -134,9 +139,7 @@ export default async function ParentDashboardPage() {
 
   const displayName = profile?.full_name || user.user_metadata?.full_name || 'Parent';
   const totalLessons = lessons.length;
-  const upcomingClasses = liveClasses.filter(
-    (item) => new Date(item.scheduled_at).getTime() >= Date.now() - item.duration_minutes * 60 * 1000
-  ).length;
+  const upcomingClasses = countParentUpcomingClasses(liveClasses);
 
   const totalSubmissions = children.reduce((sum, child) => sum + child.submission_count, 0);
   const totalGrades = children.reduce((sum, child) => sum + child.grades.length, 0);

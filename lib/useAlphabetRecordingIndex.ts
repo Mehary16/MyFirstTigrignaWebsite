@@ -1,28 +1,42 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 export function useAlphabetRecordingIndex() {
-  const [files, setFiles] = useState<string[]>([]);
-  const [ready, setReady] = useState(false);
+  const [files, setFiles] = useState<string[] | null>(null);
 
-  const refresh = useCallback(async () => {
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const response = await fetch('/api/alphabet/audio', { cache: 'no-store' });
+        const payload = (await response.json()) as { files?: string[] };
+        if (!cancelled) {
+          setFiles((payload.files ?? []).map((filename) => filename.toLowerCase()));
+        }
+      } catch {
+        if (!cancelled) {
+          setFiles([]);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const fileSet = useMemo(() => new Set(files ?? []), [files]);
+  const ready = files !== null;
+
+  const refresh = async () => {
     try {
       const response = await fetch('/api/alphabet/audio', { cache: 'no-store' });
       const payload = (await response.json()) as { files?: string[] };
       setFiles((payload.files ?? []).map((filename) => filename.toLowerCase()));
     } catch {
       setFiles([]);
-    } finally {
-      setReady(true);
     }
-  }, []);
+  };
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  const fileSet = useMemo(() => new Set(files), [files]);
-
-  return { files, fileSet, ready, refresh };
+  return { files: files ?? [], fileSet, ready, refresh };
 }

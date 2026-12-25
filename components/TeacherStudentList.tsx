@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, UserPlus } from 'lucide-react';
 import type { StudentListItem } from '../lib/studentList';
@@ -27,6 +27,11 @@ const GRADE_SECTION_STYLES: Record<ClassGrade, string> = {
 export default function TeacherStudentList({ students: initialStudents, totalCount }: TeacherStudentListProps) {
   const router = useRouter();
   const [students, setStudents] = useState(initialStudents);
+  const [prevInitialStudents, setPrevInitialStudents] = useState(initialStudents);
+  if (initialStudents !== prevInitialStudents) {
+    setPrevInitialStudents(initialStudents);
+    setStudents(initialStudents);
+  }
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -35,10 +40,6 @@ export default function TeacherStudentList({ students: initialStudents, totalCou
   const [excelBusy, setExcelBusy] = useState<'export' | 'import' | 'template' | null>(null);
   const [excelStatus, setExcelStatus] = useState<string | null>(null);
   const [gradeView, setGradeView] = useState<GradeView>('all');
-
-  useEffect(() => {
-    setStudents(initialStudents);
-  }, [initialStudents]);
 
   const activeCount = students.filter((s) => s.is_active).length;
   const suspendedCount = students.length - activeCount;

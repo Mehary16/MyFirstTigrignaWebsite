@@ -39,7 +39,8 @@ export default function TeacherAlphabetActivity() {
   const [activities, setActivities] = useState<AlphabetActivityRow[]>([]);
   const [filter, setFilter] = useState<'all' | 'learn' | 'trace' | 'quiz_answer' | 'quiz_start'>('all');
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loadedFilter, setLoadedFilter] = useState<string | null>(null);
+  const loading = loadedFilter !== filter;
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<EditDraft | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -48,8 +49,6 @@ export default function TeacherAlphabetActivity() {
   const selectAllRef = useRef<HTMLInputElement>(null);
 
   const loadActivities = useCallback(async () => {
-    setLoading(true);
-    setError(null);
     try {
       const query = filter === 'all' ? '' : `?type=${filter}&limit=100`;
       const response = await fetch(`/api/alphabet/activity${query}`);
@@ -63,13 +62,38 @@ export default function TeacherAlphabetActivity() {
     } catch {
       setError('Could not load alphabet activity.');
     } finally {
-      setLoading(false);
+      setLoadedFilter(filter);
     }
   }, [filter]);
 
   useEffect(() => {
-    void loadActivities();
-  }, [loadActivities]);
+    let cancelled = false;
+    const query = filter === 'all' ? '' : `?type=${filter}&limit=100`;
+    void fetch(`/api/alphabet/activity${query}`)
+      .then(async (response) => {
+        const payload = (await response.json()) as { activities?: AlphabetActivityRow[]; error?: string };
+        if (cancelled) return;
+        if (!response.ok) {
+          setActivities([]);
+          setError(payload.error ?? 'Could not load alphabet activity.');
+          setLoadedFilter(filter);
+          return;
+        }
+        setActivities(payload.activities ?? []);
+        setSelectedIds(new Set());
+        setError(null);
+        setLoadedFilter(filter);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setActivities([]);
+        setError('Could not load alphabet activity.');
+        setLoadedFilter(filter);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [filter]);
 
   const selectableIds = activities.map((item) => item.id);
   const allSelected = selectableIds.length > 0 && selectableIds.every((id) => selectedIds.has(id));

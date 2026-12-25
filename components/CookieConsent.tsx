@@ -1,20 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { COOKIE_NOTICE } from '../lib/legalCopy';
 
 const CONSENT_STORAGE_KEY = 'cookie-consent-v1';
 
-export default function CookieConsent() {
-  const [visible, setVisible] = useState(false);
+function shouldShowCookieConsent() {
+  if (typeof window === 'undefined') return false;
+  return !window.localStorage.getItem(CONSENT_STORAGE_KEY);
+}
 
-  useEffect(() => {
-    const stored = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-    if (!stored) {
-      setVisible(true);
-    }
-  }, []);
+export default function CookieConsent() {
+  const [visible, setVisible] = useState(shouldShowCookieConsent);
 
   const accept = () => {
     window.localStorage.setItem(CONSENT_STORAGE_KEY, 'accepted');
