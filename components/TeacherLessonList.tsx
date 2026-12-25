@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { useRouter } from 'next/navigation';
 import StudentLessonPlayer from './StudentLessonPlayer';
 import { normalizeClassGrade, type ClassGrade } from '../lib/classGrades';
@@ -24,10 +24,11 @@ type TeacherLessonListProps = {
 export default function TeacherLessonList({ initialLessons }: TeacherLessonListProps) {
   const router = useRouter();
   const [lessons, setLessons] = useState(initialLessons);
-
-  useEffect(() => {
+  const [prevInitialLessons, setPrevInitialLessons] = useState(initialLessons);
+  if (initialLessons !== prevInitialLessons) {
+    setPrevInitialLessons(initialLessons);
     setLessons(initialLessons);
-  }, [initialLessons]);
+  }
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');

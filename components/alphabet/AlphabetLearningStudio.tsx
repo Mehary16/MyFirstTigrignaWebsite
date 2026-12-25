@@ -299,6 +299,7 @@ export default function AlphabetLearningStudio({ showTeacherTools = false }: Alp
 
                 {showTeacherTools ? (
                   <AlphabetRecordPanel
+                    key={`${family.id}-${formIndex}`}
                     family={family}
                     formIndex={formIndex}
                     formChar={selectedForm.char}
@@ -344,6 +345,7 @@ export default function AlphabetLearningStudio({ showTeacherTools = false }: Alp
 
               <div className="w-full lg:max-w-sm">
                 <AlphabetTracePad
+                  key={selectedFormKey}
                   character={selectedForm.char}
                   transliteration={selectedForm.transliteration}
                   accent={family.accent}
@@ -409,6 +411,7 @@ export default function AlphabetLearningStudio({ showTeacherTools = false }: Alp
             Quiz only the current family ({family.name})
           </label>
           <AlphabetQuizMode
+            key={quizScopeFamily ? family.id : 'full-alphabet'}
             progress={progress}
             onProgressChange={saveProgress}
             familyId={quizScopeFamily ? family.id : undefined}

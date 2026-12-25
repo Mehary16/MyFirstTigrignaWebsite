@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { BookOpen, Globe2, GraduationCap, Sparkles, Target, Users } from 'lucide-react';
@@ -9,16 +9,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../..
 import { ABOUT_COPY, LOCALE_STORAGE_KEY, type AboutLocale } from '../../lib/aboutCopy';
 import { cn } from '../../lib/cn';
 
-export default function AboutPage() {
-  const [locale, setLocale] = useState<AboutLocale>('en');
-  const copy = ABOUT_COPY[locale];
+function readAboutLocale(): AboutLocale {
+  if (typeof window === 'undefined') return 'en';
+  const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+  return stored === 'ti' ? 'ti' : 'en';
+}
 
-  useEffect(() => {
-    const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (stored === 'en' || stored === 'ti') {
-      setLocale(stored);
-    }
-  }, []);
+export default function AboutPage() {
+  const [locale, setLocale] = useState<AboutLocale>(readAboutLocale);
+  const copy = ABOUT_COPY[locale];
 
   const switchLocale = (next: AboutLocale) => {
     setLocale(next);

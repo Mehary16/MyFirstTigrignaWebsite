@@ -52,9 +52,11 @@ export default function StudentSubmissionList({ studentId, initialSubmissions }:
     [initialSubmissions]
   );
 
-  useEffect(() => {
+  const [prevSubmissionsSignature, setPrevSubmissionsSignature] = useState(submissionsSignature);
+  if (submissionsSignature !== prevSubmissionsSignature) {
+    setPrevSubmissionsSignature(submissionsSignature);
     setSubmissions(initialSubmissions);
-  }, [submissionsSignature, initialSubmissions]);
+  }
 
   const startEdit = (submission: StudentSubmissionRow) => {
     setEditingId(submission.id);

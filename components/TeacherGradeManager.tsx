@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, type ComponentProps } from 'react';
+import { useMemo, useState, type ComponentProps } from 'react';
 import { CLASS_GRADES, type ClassGrade } from '../lib/classGrades';
 import { filterStudentsByGradeView } from '../lib/studentList';
 import { cn } from '../lib/cn';
@@ -86,16 +86,12 @@ export default function TeacherGradeManager({ students, initialGrades }: Teacher
     [grades, filteredStudentIds]
   );
 
-  useEffect(() => {
-    if (!filteredStudents.length) {
-      setStudentId('');
-      return;
-    }
-
-    if (!filteredStudents.some((student) => student.id === studentId)) {
-      setStudentId(filteredStudents[0].id);
-    }
-  }, [filteredStudents, studentId]);
+  const activeStudentId =
+    filteredStudents.length === 0
+      ? ''
+      : filteredStudents.some((student) => student.id === studentId)
+        ? studentId
+        : filteredStudents[0]!.id;
 
   const startEdit = (grade: GradeRow) => {
     setEditingId(grade.id);
@@ -239,7 +235,7 @@ export default function TeacherGradeManager({ students, initialGrades }: Teacher
     event.preventDefault();
     setStatus(null);
 
-    if (!studentId || !title.trim() || !gradeValue.trim()) {
+    if (!activeStudentId || !title.trim() || !gradeValue.trim()) {
       setStatus('Student, assignment title, and grade are required.');
       return;
     }
@@ -251,7 +247,7 @@ export default function TeacherGradeManager({ students, initialGrades }: Teacher
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          studentId,
+          studentId: activeStudentId,
           title: title.trim(),
           grade: gradeValue.trim(),
           feedback: feedback.trim() || null
@@ -269,7 +265,7 @@ export default function TeacherGradeManager({ students, initialGrades }: Teacher
         return;
       }
 
-      const studentName = students.find((student) => student.id === studentId)?.full_name ?? 'Student';
+      const studentName = students.find((student) => student.id === activeStudentId)?.full_name ?? 'Student';
       setGrades((current) => [
         {
           ...payload.grade!,
@@ -370,7 +366,7 @@ export default function TeacherGradeManager({ students, initialGrades }: Teacher
         <div className="md:col-span-2">
           <label className="block text-sm font-medium text-slate-700">Student</label>
           <select
-            value={studentId}
+            value={activeStudentId}
             onChange={(event) => setStudentId(event.currentTarget.value)}
             className="mt-2 w-full rounded-2xl border border-slate-300 bg-white p-3 outline-none"
             disabled={!filteredStudents.length}

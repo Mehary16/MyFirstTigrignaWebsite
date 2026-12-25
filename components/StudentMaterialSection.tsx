@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
+import { useMemo, useState } from 'react';
 import { FileText } from 'lucide-react';
 import {
   getFileExtension,
@@ -43,11 +44,15 @@ function MaterialOpenPanel({ material }: { material: MaterialRow }) {
       )}
 
       {material.file_url && material.material_category === 'document' && isImageMaterial(material) && (
-        <img
-          src={material.file_url}
-          alt={material.file_name ?? material.title}
-          className="max-h-[28rem] w-full rounded-2xl border border-slate-200 object-contain"
-        />
+        <div className="relative max-h-[28rem] min-h-[12rem] w-full">
+          <Image
+            src={material.file_url}
+            alt={material.file_name ?? material.title}
+            fill
+            unoptimized
+            className="rounded-2xl border border-slate-200 object-contain"
+          />
+        </div>
       )}
 
       {material.file_url && material.material_category === 'document' && isPdfMaterial(material) && (
@@ -113,10 +118,8 @@ export default function StudentMaterialSection({
     });
   }, [materials, query]);
 
-  useEffect(() => {
-    if (!openId) return;
-    if (!filteredMaterials.some((m) => m.id === openId)) setOpenId(null);
-  }, [openId, filteredMaterials]);
+  const resolvedOpenId =
+    openId && filteredMaterials.some((material) => material.id === openId) ? openId : null;
 
   const showEmptySearch = materials.length > 0 && filteredMaterials.length === 0;
 
@@ -162,7 +165,7 @@ export default function StudentMaterialSection({
                         onClick={() => setOpenId((current) => (current === material.id ? null : material.id))}
                         className="link-button-secondary px-4 py-2 text-sm"
                       >
-                        {openId === material.id ? 'Close' : 'Open'}
+                        {resolvedOpenId === material.id ? 'Close' : 'Open'}
                       </button>
                     )}
                     {material.file_url && (
@@ -188,7 +191,7 @@ export default function StudentMaterialSection({
                     )}
                   </div>
                 </div>
-                {openId === material.id && <MaterialOpenPanel material={material} />}
+                {resolvedOpenId === material.id && <MaterialOpenPanel material={material} />}
               </article>
             ))}
           </div>

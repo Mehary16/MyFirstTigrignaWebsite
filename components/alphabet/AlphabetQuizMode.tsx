@@ -30,7 +30,7 @@ type AlphabetQuizModeProps = {
 
 export default function AlphabetQuizMode({ progress, onProgressChange, familyId, recordingFiles }: AlphabetQuizModeProps) {
   const { play } = useAlphabetAudio();
-  const [question, setQuestion] = useState<{ correct: AlphabetFormRef; choices: AlphabetFormRef[] } | null>(null);
+  const [question, setQuestion] = useState(() => pickQuizQuestion({ familyId }));
   const [feedback, setFeedback] = useState<QuizFeedback>('idle');
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
@@ -42,10 +42,6 @@ export default function AlphabetQuizMode({ progress, onProgressChange, familyId,
     setSelectedKey(null);
     return next;
   }, [familyId]);
-
-  useEffect(() => {
-    loadQuestion();
-  }, [loadQuestion]);
 
   useEffect(() => {
     if (!question) return;

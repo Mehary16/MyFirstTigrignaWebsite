@@ -79,10 +79,18 @@ export default function AlphabetRecordPanel({
   }, [audioSlug, formIndex, scope]);
 
   useEffect(() => {
-    setMessage(null);
-    setState('idle');
-    void refreshExistingRecording();
-  }, [refreshExistingRecording]);
+    let cancelled = false;
+    const paths = alphabetAudioPathsForTarget(audioSlug, scope, formIndex);
+    void findAlphabetRecordingUrl(paths).then((found) => {
+      if (!cancelled) {
+        setExistingRecording(found);
+        setCheckingRecording(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [audioSlug, formIndex, scope]);
 
   const startRecording = async () => {
     setMessage(null);

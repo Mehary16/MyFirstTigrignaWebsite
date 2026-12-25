@@ -104,15 +104,14 @@ export default function TeacherDashboardShell({
   const [activeTab, setActiveTab] = useState<TeacherTab>(() => parseTeacherTab(initialTab));
   const [showQuickActions, setShowQuickActions] = useState(false);
   const quickActionsRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    setActiveTab(parseTeacherTab(initialTab));
-  }, [initialTab]);
+  const [referenceTime] = useState(() => Date.now());
 
   const overview = useMemo(() => {
     const activeStudents = studentList.filter((student) => student.is_active).length;
     const pendingReview = studentList.reduce((sum, student) => sum + student.submission_count, 0);
-    const upcomingClasses = liveClasses.filter((item) => new Date(item.scheduled_at).getTime() >= Date.now()).length;
+    const upcomingClasses = liveClasses.filter(
+      (item) => new Date(item.scheduled_at).getTime() >= referenceTime
+    ).length;
     const latestAnnouncements = announcements.slice(0, 2);
     const latestAssignments = assignments.slice(0, 3);
     const latestLessons = lessons.slice(0, 3);
@@ -125,7 +124,7 @@ export default function TeacherDashboardShell({
       latestAssignments,
       latestLessons
     };
-  }, [announcements, assignments, lessons, liveClasses, studentList]);
+  }, [announcements, assignments, lessons, liveClasses, referenceTime, studentList]);
 
   const tabLabels = useMemo(
     () => ({
