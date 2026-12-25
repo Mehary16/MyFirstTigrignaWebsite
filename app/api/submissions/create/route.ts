@@ -13,7 +13,7 @@ type CreateSubmissionBody = {
 
 export async function POST(request: Request) {
   const auth = await getAuthenticatedStudentContext();
-  if ('error' in auth && auth.error) {
+  if ('error' in auth) {
     return auth.error;
   }
 

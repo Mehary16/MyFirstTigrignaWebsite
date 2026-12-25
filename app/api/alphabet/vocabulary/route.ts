@@ -1,12 +1,10 @@
 import { NextResponse } from 'next/server';
 import { isAllowedVocabularyAudioFilename } from '../../../../lib/alphabetVocabulary';
 import { isAllowedAlphabetAudioFilename } from '../../../../lib/alphabetAudioUpload';
-import { isTeacherUser } from '../../../../lib/auth';
+import { requireStudentOrTeacher, requireTeacherAdminDb } from '../../../../lib/apiAuth';
 import { TIGRINYA_ALPHABET_FAMILIES } from '../../../../lib/tigrinyaAlphabetFamilies';
 import { STORAGE_BUCKETS } from '../../../../lib/storageBuckets';
 import { formatDatabaseError } from '../../../../lib/supabaseErrors';
-import { createAdminSupabaseClient } from '../../../../lib/supabaseAdmin';
-import { createServerSupabaseClient } from '../../../../lib/supabaseServer';
 
 const FAMILY_IDS = new Set(TIGRINYA_ALPHABET_FAMILIES.map((family) => family.id));
 
@@ -24,15 +22,12 @@ function isMissingVocabularyTable(message: string) {
 }
 
 export async function GET(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
+  const auth = await requireStudentOrTeacher();
+  if ('error' in auth) {
+    return auth.error;
   }
 
+  const { supabase } = auth;
   const familyId = new URL(request.url).searchParams.get('familyId')?.trim();
   if (!familyId || !FAMILY_IDS.has(familyId)) {
     return NextResponse.json({ error: 'A valid family id is required.' }, { status: 400 });
@@ -66,27 +61,11 @@ type VocabularyBody = {
   sortOrder?: number;
 };
 
-async function requireTeacher() {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: NextResponse.json({ error: 'You must be logged in.' }, { status: 401 }) };
-  }
-
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-  if (!isTeacherUser(profile, user)) {
-    return { error: NextResponse.json({ error: 'Only teachers can manage practice words.' }, { status: 403 }) };
-  }
-
-  return { supabase, db: createAdminSupabaseClient() ?? supabase, user };
-}
-
 export async function POST(request: Request) {
-  const access = await requireTeacher();
-  if ('error' in access && access.error) return access.error;
+  const access = await requireTeacherAdminDb();
+  if ('error' in access) {
+    return access.error;
+  }
 
   const { supabase, user } = access;
   const body = (await request.json()) as VocabularyBody;
@@ -127,8 +106,10 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const access = await requireTeacher();
-  if ('error' in access && access.error) return access.error;
+  const access = await requireTeacherAdminDb();
+  if ('error' in access) {
+    return access.error;
+  }
 
   const { db } = access;
   const body = (await request.json()) as VocabularyBody & { id?: string; audioFilename?: string | null };
@@ -184,8 +165,10 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const access = await requireTeacher();
-  if ('error' in access && access.error) return access.error;
+  const access = await requireTeacherAdminDb();
+  if ('error' in access) {
+    return access.error;
+  }
 
   const { db } = access;
   const id = new URL(request.url).searchParams.get('id')?.trim();

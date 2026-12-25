@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { dashboardPathForRole } from '../../../../lib/routes';
 import { syncUserRole } from '../../../../lib/roleAuth';
-import { createServerSupabaseClient } from '../../../../lib/supabaseServer';
+import { requireAuthenticatedUser } from '../../../../lib/apiAuth';
 import { normalizeClassGrade, type ClassGrade } from '../../../../lib/classGrades';
 
 type SyncRoleBody = {
@@ -11,15 +11,12 @@ type SyncRoleBody = {
 };
 
 export async function POST(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
+  const auth = await requireAuthenticatedUser();
+  if ('error' in auth) {
+    return auth.error;
   }
 
+  const { user } = auth;
   const body = (await request.json().catch(() => ({}))) as SyncRoleBody;
   const accountType = body.accountType === 'Parent' ? 'Parent' : body.accountType === 'Student' ? 'Student' : undefined;
   const classGrade = body.classGrade ? normalizeClassGrade(body.classGrade as string | undefined) : null;

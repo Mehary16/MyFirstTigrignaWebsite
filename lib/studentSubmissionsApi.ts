@@ -1,36 +1,10 @@
 import { NextResponse } from 'next/server';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { createAdminSupabaseClient } from './supabaseAdmin';
+import { requireStudent } from './apiAuth';
 import { formatDatabaseError } from './supabaseErrors';
-import { createServerSupabaseClient } from './supabaseServer';
+
 export async function getAuthenticatedStudentContext() {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: NextResponse.json({ error: 'You must be logged in.' }, { status: 401 }) };
-  }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role, is_active')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  if (profile?.is_active === false) {
-    return { error: NextResponse.json({ error: 'Your account is suspended.' }, { status: 403 }) };
-  }
-
-  if (profile?.role && profile.role !== 'Student') {
-    return { error: NextResponse.json({ error: 'Only students can manage homework.' }, { status: 403 }) };
-  }
-
-  const admin = createAdminSupabaseClient();
-  const db = admin ?? supabase;
-
-  return { supabase, db, user, profile };
+  return requireStudent();
 }
 
 export async function getOwnedSubmission(db: SupabaseClient, submissionId: string, user: User) {

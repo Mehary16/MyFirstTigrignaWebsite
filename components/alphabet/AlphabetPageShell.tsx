@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import AlphabetLearningStudio from './AlphabetLearningStudio';
-import TeacherAlphabetActivity from './TeacherAlphabetActivity';
+import TeacherAlphabetActivitySection from './TeacherAlphabetActivitySection';
 
 type AlphabetPageShellProps = {
   role: 'Student' | 'Teacher';
@@ -24,7 +24,7 @@ export default function AlphabetPageShell({ role, dashboardHref }: AlphabetPageS
         </Link>
       </div>
 
-      {role === 'Teacher' ? <TeacherAlphabetActivity /> : null}
+      {role === 'Teacher' ? <TeacherAlphabetActivitySection /> : null}
 
       <AlphabetLearningStudio showTeacherTools={role === 'Teacher'} />
     </section>

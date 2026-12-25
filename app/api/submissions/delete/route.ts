@@ -5,7 +5,9 @@ import { formatDatabaseError } from '../../../../lib/supabaseErrors';
 
 export async function POST(request: Request) {
   const auth = await getAuthenticatedStudentContext();
-  if ('error' in auth && auth.error) return auth.error;
+  if ('error' in auth) {
+    return auth.error;
+  }
 
   const { db, user } = auth;
 

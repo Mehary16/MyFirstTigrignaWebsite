@@ -6,28 +6,15 @@ import {
   inferSubmissionTypeFromFile,
   type SubmissionType
 } from '../../../../lib/submissionMedia';
-import { createServerSupabaseClient } from '../../../../lib/supabaseServer';
+import { requireStudent } from '../../../../lib/apiAuth';
 
 export async function POST(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: 'You must be logged in to upload homework.' }, { status: 401 });
+  const auth = await requireStudent();
+  if ('error' in auth) {
+    return auth.error;
   }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role, is_active')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  if (profile?.role !== 'Student' || profile.is_active === false) {
-    return NextResponse.json({ error: 'Only active students can upload homework.' }, { status: 403 });
-  }
-
+  const { supabase, user } = auth;
   const formData = await request.formData();
   const file = formData.get('file');
   const submissionType = formData.get('submissionType') as SubmissionType | null;
