@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server';
-import { isTeacherUser } from '../../../../lib/auth';
+import { requireTeacher } from '../../../../lib/apiAuth';
 import { syncUserRole } from '../../../../lib/roleAuth';
 import { getAuthRedirectBaseUrl } from '../../../../lib/siteUrl';
 import { createAdminSupabaseClient } from '../../../../lib/supabaseAdmin';
 import { formatDatabaseError } from '../../../../lib/supabaseErrors';
-import { createServerSupabaseClient } from '../../../../lib/supabaseServer';
 
 import { buildFullName } from '../../../../lib/studentNames';
 import { CLASS_GRADES, type ClassGrade } from '../../../../lib/classGrades';
@@ -20,21 +19,12 @@ type CreateStudentBody = {
 };
 
 export async function POST(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
+  const auth = await requireTeacher();
+  if ('error' in auth) {
+    return auth.error;
   }
 
-  const { data: teacherProfile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-
-  if (!isTeacherUser(teacherProfile, user)) {
-    return NextResponse.json({ error: 'Only teachers can create student accounts.' }, { status: 403 });
-  }
-
+  const { supabase, user } = auth;
   const admin = createAdminSupabaseClient();
   if (!admin) {
     return NextResponse.json(

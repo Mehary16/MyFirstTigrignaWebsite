@@ -52,3 +52,47 @@ export async function requireTeacher(): Promise<AuthenticatedRequest> {
 
   return auth;
 }
+
+export type StudentRequest =
+  | { error: NextResponse }
+  | { supabase: SupabaseClient; db: SupabaseClient; user: User; profile: { role?: string | null; is_active?: boolean | null } | null };
+
+export async function requireStudent(): Promise<StudentRequest> {
+  const auth = await requireAuthenticatedUser();
+  if ('error' in auth) {
+    return { error: auth.error };
+  }
+
+  const { data: profile } = await auth.supabase
+    .from('profiles')
+    .select('role, is_active')
+    .eq('id', auth.user.id)
+    .maybeSingle();
+
+  if (profile?.is_active === false) {
+    return { error: NextResponse.json({ error: 'Your account is suspended.' }, { status: 403 }) };
+  }
+
+  if (profile?.role !== 'Student') {
+    return { error: NextResponse.json({ error: 'Only students can manage homework.' }, { status: 403 }) };
+  }
+
+  const { createAdminSupabaseClient } = await import('./supabaseAdmin');
+  const db = createAdminSupabaseClient() ?? auth.supabase;
+
+  return { supabase: auth.supabase, db, user: auth.user, profile };
+}
+
+export type TeacherAdminRequest =
+  | { error: NextResponse }
+  | { supabase: SupabaseClient; user: User; role: UserRole; db: SupabaseClient };
+
+export async function requireTeacherAdminDb(): Promise<TeacherAdminRequest> {
+  const auth = await requireTeacher();
+  if ('error' in auth) {
+    return auth;
+  }
+
+  const { createAdminSupabaseClient } = await import('./supabaseAdmin');
+  return { ...auth, db: createAdminSupabaseClient() ?? auth.supabase };
+}

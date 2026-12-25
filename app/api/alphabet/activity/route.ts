@@ -1,33 +1,18 @@
 import { NextResponse } from 'next/server';
 import { deleteAlphabetActivities } from '../../../../lib/alphabetActivityManage';
 import type { AlphabetActivityType } from '../../../../lib/alphabetProgressDb';
-import { isTeacherUser } from '../../../../lib/auth';
-import { getUserRole } from '../../../../lib/roleAuth';
+import { requireStudentOrTeacher, requireTeacher, requireTeacherAdminDb } from '../../../../lib/apiAuth';
 import { formatDatabaseError } from '../../../../lib/supabaseErrors';
-import { createAdminSupabaseClient } from '../../../../lib/supabaseAdmin';
-import { createServerSupabaseClient } from '../../../../lib/supabaseServer';
 
 const ACTIVITY_TYPES = new Set<AlphabetActivityType>(['learn', 'trace', 'quiz_answer', 'quiz_start']);
 
-function isAlphabetLearner(role: string) {
-  return role === 'Student' || role === 'Teacher';
-}
-
 export async function GET(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
+  const auth = await requireTeacher();
+  if ('error' in auth) {
+    return auth.error;
   }
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-  if (!isTeacherUser(profile, user)) {
-    return NextResponse.json({ error: 'Only teachers can view alphabet activity reports.' }, { status: 403 });
-  }
-
+  const { supabase } = auth;
   const url = new URL(request.url);
   const limit = Math.min(Number(url.searchParams.get('limit') ?? 80), 200);
   const activityType = url.searchParams.get('type');
@@ -62,20 +47,12 @@ type ActivityBody = {
 };
 
 export async function POST(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
+  const auth = await requireStudentOrTeacher();
+  if ('error' in auth) {
+    return auth.error;
   }
 
-  const role = await getUserRole(supabase, user);
-  if (!isAlphabetLearner(role)) {
-    return NextResponse.json({ error: 'Alphabet practice is for students and teachers only.' }, { status: 403 });
-  }
-
+  const { supabase, user } = auth;
   const body = (await request.json()) as ActivityBody;
   const activityType = body.activityType;
 
@@ -99,29 +76,13 @@ export async function POST(request: Request) {
   return NextResponse.json({ success: true });
 }
 
-async function requireTeacherActivityAccess() {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: NextResponse.json({ error: 'You must be logged in.' }, { status: 401 }) };
-  }
-
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-  if (!isTeacherUser(profile, user)) {
-    return { error: NextResponse.json({ error: 'Only teachers can manage alphabet activity.' }, { status: 403 }) };
-  }
-
-  return { supabase, db: createAdminSupabaseClient() ?? supabase, user };
-}
-
 export async function PATCH(request: Request) {
-  const access = await requireTeacherActivityAccess();
-  if ('error' in access && access.error) return access.error;
+  const access = await requireTeacherAdminDb();
+  if ('error' in access) {
+    return access.error;
+  }
 
-  const { supabase, db } = access;
+  const { db } = access;
   const body = (await request.json()) as {
     id?: string;
     activityType?: AlphabetActivityType;
@@ -181,8 +142,10 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const access = await requireTeacherActivityAccess();
-  if ('error' in access && access.error) return access.error;
+  const access = await requireTeacherAdminDb();
+  if ('error' in access) {
+    return access.error;
+  }
 
   const { db } = access;
   const url = new URL(request.url);

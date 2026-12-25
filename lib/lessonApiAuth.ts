@@ -1,22 +1,11 @@
-import { NextResponse } from 'next/server';
-import { isTeacherUser } from './auth';
-import { createServerSupabaseClient } from './supabaseServer';
+import { requireTeacher } from './apiAuth';
 
+/** @deprecated Use `requireTeacher` from `lib/apiAuth` directly. */
 export async function requireTeacherApi() {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: NextResponse.json({ error: 'You must be logged in.' }, { status: 401 }) };
+  const auth = await requireTeacher();
+  if ('error' in auth) {
+    return { error: auth.error };
   }
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-
-  if (!isTeacherUser(profile, user)) {
-    return { error: NextResponse.json({ error: 'Only teachers can manage lessons.' }, { status: 403 }) };
-  }
-
-  return { supabase, user };
+  return { supabase: auth.supabase, user: auth.user };
 }

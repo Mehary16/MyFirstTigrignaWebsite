@@ -1,10 +1,7 @@
 import Link from 'next/link';
-import { BookOpen, HelpCircle, Info } from 'lucide-react';
+import { BookOpen, Info } from 'lucide-react';
 
-const LINKS = [
-  { href: '/help', label: 'Help & FAQ', icon: HelpCircle },
-  { href: '/about', label: 'About', icon: Info }
-] as const;
+const LINKS = [{ href: '/about', label: 'About', icon: Info }] as const;
 
 export default function HomeExploreStrip() {
   return (

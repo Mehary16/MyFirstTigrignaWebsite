@@ -2,10 +2,9 @@ import { NextResponse } from 'next/server';
 import { CLASS_GRADES, type ClassGrade } from '../../../lib/classGrades';
 import { formatCombinedNotificationStatus, notifyStudentsOfNewContent } from '../../../lib/contentNotifications';
 import { createStudentContentNotifications } from '../../../lib/inAppNotifications';
-import { isTeacherUser } from '../../../lib/auth';
+import { requireTeacher } from '../../../lib/apiAuth';
 import { MATERIAL_CATEGORY_LABELS, type MaterialCategory } from '../../../lib/teacherMaterials';
 import { formatDatabaseError } from '../../../lib/supabaseErrors';
-import { createServerSupabaseClient } from '../../../lib/supabaseServer';
 
 type CreateDocumentBody = {
   title?: string;
@@ -17,21 +16,12 @@ type CreateDocumentBody = {
 };
 
 export async function POST(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
+  const auth = await requireTeacher();
+  if ('error' in auth) {
+    return auth.error;
   }
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-
-  if (!isTeacherUser(profile, user)) {
-    return NextResponse.json({ error: 'Only teachers can upload materials.' }, { status: 403 });
-  }
-
+  const { supabase, user } = auth;
   const body = (await request.json()) as CreateDocumentBody;
   const title = body.title?.trim();
   const fileUrl = body.fileUrl?.trim() || null;

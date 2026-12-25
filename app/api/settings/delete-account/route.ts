@@ -1,21 +1,16 @@
 import { NextResponse } from 'next/server';
 import { writeAuditLog } from '../../../../lib/auditLog';
 import { enforceRateLimit, rateLimitResponse } from '../../../../lib/apiRateLimit';
-import { getUserRole } from '../../../../lib/roleAuth';
 import { createAdminSupabaseClient } from '../../../../lib/supabaseAdmin';
-import { createServerSupabaseClient } from '../../../../lib/supabaseServer';
+import { requireAuthenticatedUser } from '../../../../lib/apiAuth';
 
 export async function POST(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
+  const auth = await requireAuthenticatedUser();
+  if ('error' in auth) {
+    return auth.error;
   }
 
-  const role = await getUserRole(supabase, user);
+  const { supabase, user, role } = auth;
   if (role === 'Student') {
     return NextResponse.json(
       { error: 'Student accounts must be removed by your teacher. Ask your teacher if you need your account deleted.' },

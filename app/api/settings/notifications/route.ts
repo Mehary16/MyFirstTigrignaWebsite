@@ -4,35 +4,27 @@ import {
   readPreferencesFromUserMetadata,
   type NotificationPreferences
 } from '../../../../lib/notificationPreferences';
-import { getUserRole } from '../../../../lib/roleAuth';
-import { createServerSupabaseClient } from '../../../../lib/supabaseServer';
+import { requireAuthenticatedUser } from '../../../../lib/apiAuth';
 
 export async function GET() {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
+  const auth = await requireAuthenticatedUser();
+  if ('error' in auth) {
+    return auth.error;
   }
 
-  const role = await getUserRole(supabase, user);
+  const { user, role } = auth;
   const preferences = readPreferencesFromUserMetadata(user.user_metadata ?? {});
 
   return NextResponse.json({ preferences, role });
 }
 
 export async function PATCH(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
+  const auth = await requireAuthenticatedUser();
+  if ('error' in auth) {
+    return auth.error;
   }
 
+  const { supabase, user } = auth;
   const body = (await request.json()) as { preferences?: Partial<NotificationPreferences> };
   const incoming = body.preferences;
 

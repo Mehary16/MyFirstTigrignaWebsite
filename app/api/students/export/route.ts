@@ -1,28 +1,18 @@
 import { NextResponse } from 'next/server';
 import * as XLSX from 'xlsx';
 import { normalizeClassGrade } from '../../../../lib/classGrades';
-import { isTeacherUser } from '../../../../lib/auth';
+import { requireTeacher } from '../../../../lib/apiAuth';
 import { buildStudentsWorkbook } from '../../../../lib/studentsExcel';
 import { toStudentListItem } from '../../../../lib/studentList';
 import { formatDatabaseError } from '../../../../lib/supabaseErrors';
-import { createServerSupabaseClient } from '../../../../lib/supabaseServer';
 
 export async function GET(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
+  const auth = await requireTeacher();
+  if ('error' in auth) {
+    return auth.error;
   }
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-
-  if (!isTeacherUser(profile, user)) {
-    return NextResponse.json({ error: 'Only teachers can export students.' }, { status: 403 });
-  }
-
+  const { supabase } = auth;
   const { searchParams } = new URL(request.url);
   const template = searchParams.get('template') === '1';
   const gradeFilter = normalizeClassGrade(searchParams.get('grade'));

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BookOpen, GraduationCap, HelpCircle, Sparkles, Users } from 'lucide-react';
+import { BookOpen, GraduationCap, Sparkles, Users } from 'lucide-react';
 
 type HomeHeroProps = {
   dashboardHref?: string;
@@ -55,13 +55,6 @@ export default function HomeHero({ dashboardHref, dashboardLabel, isLoggedIn }: 
                 {item}
               </span>
             ))}
-            <Link
-              href="/help"
-              className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
-            >
-              <HelpCircle className="h-3.5 w-3.5" aria-hidden />
-              Need help?
-            </Link>
           </div>
         </div>
 

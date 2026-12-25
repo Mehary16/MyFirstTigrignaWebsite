@@ -1,25 +1,15 @@
 import { NextResponse } from 'next/server';
-import { isTeacherUser } from '../../../../lib/auth';
+import { requireTeacher } from '../../../../lib/apiAuth';
 import { formatDatabaseError } from '../../../../lib/supabaseErrors';
 import { createAdminSupabaseClient } from '../../../../lib/supabaseAdmin';
-import { createServerSupabaseClient } from '../../../../lib/supabaseServer';
 
 export async function POST(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
+  const auth = await requireTeacher();
+  if ('error' in auth) {
+    return auth.error;
   }
 
-  const { data: teacherProfile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-
-  if (!isTeacherUser(teacherProfile, user)) {
-    return NextResponse.json({ error: 'Only teachers can delete student records.' }, { status: 403 });
-  }
-
+  const { supabase, user } = auth;
   const body = (await request.json()) as { studentId?: string };
   const studentId = body.studentId?.trim();
 

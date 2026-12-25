@@ -55,7 +55,15 @@ After deploying the app, a **Teacher** can verify the project at **`GET /api/hea
 
 ## Optional / cleanup
 
-- [ ] **`DROP_KAHOOT_TABLES.sql`** — Remove legacy in-app Kahoot tables if they were created earlier (app no longer uses them).
+- [ ] **Legacy in-app Kahoot tables** (optional, backup first) — only if you previously ran old Kahoot SQL. The app uses [kahoot.com](https://kahoot.com) for live games now; run once in the SQL Editor if those tables still exist:
+
+  ```sql
+  drop table if exists public.kahoot_live_answers cascade;
+  drop table if exists public.kahoot_live_players cascade;
+  drop table if exists public.kahoot_session_questions cascade;
+  drop table if exists public.kahoot_live_sessions cascade;
+  notify pgrst, 'reload schema';
+  ```
 - [ ] **`schema.sql`** — Reference full schema snapshot; **do not** run on top of production unless you know you need a greenfield reset.
 
 ## Numbered migrations folder
