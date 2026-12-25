@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server';
 import { isAllowedAlphabetAudioFilename } from '../../../../lib/alphabetAudioUpload';
-import { isTeacherUser } from '../../../../lib/auth';
 import { BUCKET_SETUP_MESSAGE, ensureAlphabetAudioBucket } from '../../../../lib/ensureStorageBucket';
 import { STORAGE_BUCKETS } from '../../../../lib/storageBuckets';
+import { requireStudentOrTeacher, requireTeacher } from '../../../../lib/apiAuth';
 import { createAdminSupabaseClient } from '../../../../lib/supabaseAdmin';
-import { createServerSupabaseClient } from '../../../../lib/supabaseServer';
 
 const EXTENSION_TO_CONTENT_TYPE: Record<string, string> = {
   webm: 'audio/webm',
@@ -15,8 +14,13 @@ const EXTENSION_TO_CONTENT_TYPE: Record<string, string> = {
 
 export async function GET() {
   try {
+    const auth = await requireStudentOrTeacher();
+    if ('error' in auth) {
+      return auth.error;
+    }
+
     const admin = createAdminSupabaseClient();
-    const supabase = admin ?? (await createServerSupabaseClient());
+    const supabase = admin ?? auth.supabase;
 
     const { data, error } = await supabase.storage.from(STORAGE_BUCKETS.alphabetAudio).list('', { limit: 1000 });
 
@@ -37,21 +41,12 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const supabase = await createServerSupabaseClient();
-    const {
-      data: { user }
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: 'You must be logged in as a teacher to record alphabet audio.' }, { status: 401 });
+    const auth = await requireTeacher();
+    if ('error' in auth) {
+      return auth.error;
     }
 
-    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-
-    if (!isTeacherUser(profile, user)) {
-      return NextResponse.json({ error: 'Only teachers can upload alphabet pronunciation clips.' }, { status: 403 });
-    }
-
+    const { supabase } = auth;
     const formData = await request.formData();
     const file = formData.get('file');
     const filenameRaw = formData.get('filename');

@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "smoke:build": "node scripts/smoke-build.mjs",
+    "smoke:production": "node scripts/smoke-production.mjs",
+    "smoke:platform": "node scripts/smoke-platform-health.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",

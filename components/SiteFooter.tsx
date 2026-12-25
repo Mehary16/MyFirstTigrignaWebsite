@@ -32,9 +32,6 @@ export default function SiteFooter() {
             <Link href="/login" className="text-slate-600 hover:text-brand-800 hover:underline">
               Login
             </Link>
-            <Link href="/help" className="text-slate-600 hover:text-brand-800 hover:underline">
-              Help &amp; FAQ
-            </Link>
           </nav>
         </div>
 

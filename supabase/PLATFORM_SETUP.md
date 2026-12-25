@@ -72,3 +72,24 @@ See **`migrations/README.md`**. Files `001`–`003` overlap early scripts; prefe
 4. Refresh the app. Generic errors in the UI still link here via `formatDatabaseError`.
 
 **Env (server):** `SUPABASE_SERVICE_ROLE_KEY` is required for alphabet admin APIs, health checks, and some teacher tools.
+
+---
+
+## Deploy gate (production)
+
+After each Vercel deploy to **main**:
+
+1. **Automatic (GitHub):** `Production smoke` workflow checks `/`, `/login`, and that `/api/health/platform` returns **401** when logged out.
+2. **Teacher check:** Log in as Teacher → open **`/api/health/platform`** → `{ "ok": true }` before telling students to use new features.
+3. **Optional CI gate:** In GitHub → Settings → Secrets, add **`PLATFORM_HEALTH_COOKIE`** (copy Cookie header from a Teacher session). The workflow will fail the deploy smoke job if any platform check fails.
+
+Local commands:
+
+```bash
+npm run smoke:production
+PLATFORM_HEALTH_COOKIE="..." npm run smoke:platform
+```
+
+**Student smoke (Grade 1):** Sign in as a G1 student → `/student/dashboard` should show **Today** (Alphabet + lesson + homework). **See everything** opens the full dashboard.
+
+Long term: add Supabase CLI migrations (`supabase migration up`) and stop adding new `FIX_*.sql` files.
