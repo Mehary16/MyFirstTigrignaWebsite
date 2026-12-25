@@ -18,7 +18,6 @@ type StudentLessonSectionProps = {
 };
 
 export default function StudentLessonSection({ lessons, viewedLessonIds, gradeLabel }: StudentLessonSectionProps) {
-  const viewedSet = new Set(viewedLessonIds);
   const [query, setQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<string>('');
@@ -42,6 +41,7 @@ export default function StudentLessonSection({ lessons, viewedLessonIds, gradeLa
 
   const filteredLessons = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const viewedSet = new Set(viewedLessonIds);
 
     return lessons.filter((lesson) => {
       if (levelFilter && lesson.level !== levelFilter) return false;
@@ -66,7 +66,7 @@ export default function StudentLessonSection({ lessons, viewedLessonIds, gradeLa
 
       return haystack.includes(q);
     });
-  }, [lessons, query, levelFilter, categoryFilter, viewedFilter, viewedSet]);
+  }, [lessons, query, levelFilter, categoryFilter, viewedFilter, viewedLessonIds]);
 
   return (
     <section id="student-lessons" className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_24px_80px_rgba(15,23,42,0.06)]">

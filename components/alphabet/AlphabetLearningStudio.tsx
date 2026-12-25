@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Volume2 } from 'lucide-react';
 import {
   formKey,
@@ -131,25 +131,31 @@ export default function AlphabetLearningStudio({ showTeacherTools = false }: Alp
     });
   };
 
-  const playWord = async (key: string, word: string, transliteration: string, paths: string[]) => {
-    setPlayingKey(key);
-    await play({
-      char: word,
-      transliteration,
-      audioPath: paths[0],
-      audioFallbackPaths: paths.slice(1)
-    });
-    setTimeout(() => setPlayingKey((current) => (current === key ? null : current)), 800);
-  };
+  const playWord = useCallback(
+    async (key: string, word: string, transliteration: string, paths: string[]) => {
+      setPlayingKey(key);
+      await play({
+        char: word,
+        transliteration,
+        audioPath: paths[0],
+        audioFallbackPaths: paths.slice(1)
+      });
+      setTimeout(() => setPlayingKey((current) => (current === key ? null : current)), 800);
+    },
+    [play]
+  );
 
-  const playExampleWord = async (familyEntry: AlphabetFamily) => {
-    await playWord(
-      `${familyEntry.id}-word`,
-      familyEntry.exampleWord,
-      familyEntry.exampleTransliteration,
-      audioPathsForExampleWord(familyEntry, fileSet)
-    );
-  };
+  const playExampleWord = useCallback(
+    async (familyEntry: AlphabetFamily) => {
+      await playWord(
+        `${familyEntry.id}-word`,
+        familyEntry.exampleWord,
+        familyEntry.exampleTransliteration,
+        audioPathsForExampleWord(familyEntry, fileSet)
+      );
+    },
+    [fileSet, playWord]
+  );
 
   const selectFamily = (index: number) => {
     setFamilyIndex(index);
@@ -186,7 +192,7 @@ export default function AlphabetLearningStudio({ showTeacherTools = false }: Alp
       return;
     }
     void playExampleWord(family);
-  }, [familyIndex, viewMode]);
+  }, [family, familyIndex, playExampleWord, viewMode]);
 
   const openQuiz = () => {
     setViewMode('quiz');
