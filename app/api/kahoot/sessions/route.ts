@@ -17,14 +17,9 @@ function isMissingKahootTable(message: string) {
   );
 }
 
-function kahootSetupMessage(detail?: string) {
-  if (detail && isSchemaCacheKahootError(detail)) {
-    return (
-      "Supabase sees the Kahoot tables but the API cache is stale. In SQL Editor run supabase/FIX_KAHOOT_VERIFY.sql (or: NOTIFY pgrst, 'reload schema';), wait 10 seconds, hard-refresh this page. If VERIFY shows false, run FIX_KAHOOT_LIVE.sql first."
-    );
-  }
+function kahootSetupMessage() {
   return (
-    'Live quiz tables are missing in Supabase. SQL Editor → run supabase/FIX_KAHOOT_LIVE.sql, then supabase/FIX_KAHOOT_VERIFY.sql, then refresh. (Do not run FIX_KAHOOT_REALTIME.sql until VERIFY shows all true.)'
+    'Kahoot is not wired to Supabase yet. In the SQL Editor for the same project as your site URL, run the whole file supabase/RUN_KAHOOT_SETUP.sql. The result must show four columns as true. Then open Project Settings → API → Reload schema, wait 30 seconds, hard-refresh this page, and try again. Add SUPABASE_SERVICE_ROLE_KEY to .env.local (and Vercel) for student play.'
   );
 }
 
@@ -51,7 +46,7 @@ export async function GET(request: Request) {
 
   if (error) {
     if (isMissingKahootTable(error.message) || isSchemaCacheKahootError(error.message)) {
-      return NextResponse.json({ error: kahootSetupMessage(error.message) }, { status: 503 });
+      return NextResponse.json({ error: kahootSetupMessage() }, { status: 503 });
     }
     return NextResponse.json({ error: formatDatabaseError(error.message) }, { status: 500 });
   }
@@ -121,7 +116,7 @@ export async function POST(request: Request) {
 
     if (error) {
       if (isMissingKahootTable(error.message) || isSchemaCacheKahootError(error.message)) {
-        return NextResponse.json({ error: kahootSetupMessage(error.message) }, { status: 503 });
+        return NextResponse.json({ error: kahootSetupMessage() }, { status: 503 });
       }
       if (!error.message.includes('duplicate') && !error.message.includes('unique')) {
         return NextResponse.json({ error: formatDatabaseError(error.message) }, { status: 500 });
