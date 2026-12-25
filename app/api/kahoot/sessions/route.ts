@@ -119,22 +119,26 @@ export async function POST(request: Request) {
       .select('id, pin, title, status, question_index, host_id')
       .single();
 
-    if (!error && data) {
-      const saved = await saveSessionQuestions(data.id, questions, supabase);
-      if (saved.error) {
-        await supabase.from('kahoot_live_sessions').delete().eq('id', data.id);
-        return NextResponse.json({ error: formatDatabaseError(saved.error) }, { status: 500 });
+    if (error) {
+      if (isMissingKahootTable(error.message) || isSchemaCacheKahootError(error.message)) {
+        return NextResponse.json({ error: kahootSetupMessage(error.message) }, { status: 503 });
       }
-      return NextResponse.json({ session: data });
+      if (!error.message.includes('duplicate') && !error.message.includes('unique')) {
+        return NextResponse.json({ error: formatDatabaseError(error.message) }, { status: 500 });
+      }
+      continue;
     }
 
-    if (isMissingKahootTable(error.message) || isSchemaCacheKahootError(error.message)) {
-      return NextResponse.json({ error: kahootSetupMessage(error.message) }, { status: 503 });
+    if (!data) {
+      continue;
     }
 
-    if (!error.message.includes('duplicate') && !error.message.includes('unique')) {
-      return NextResponse.json({ error: formatDatabaseError(error.message) }, { status: 500 });
+    const saved = await saveSessionQuestions(data.id, questions, supabase);
+    if (saved.error) {
+      await supabase.from('kahoot_live_sessions').delete().eq('id', data.id);
+      return NextResponse.json({ error: formatDatabaseError(saved.error) }, { status: 500 });
     }
+    return NextResponse.json({ session: data });
   }
 
   return NextResponse.json({ error: 'Could not generate a unique PIN. Try again.' }, { status: 500 });
