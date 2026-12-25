@@ -6,18 +6,25 @@ import { generatePin } from '../../../../lib/kahoot/liveSession';
 import { formatDatabaseError } from '../../../../lib/supabaseErrors';
 import { createServerSupabaseClient } from '../../../../lib/supabaseServer';
 
+function isSchemaCacheKahootError(message: string) {
+  return message.includes('schema cache') && message.includes('kahoot');
+}
+
 function isMissingKahootTable(message: string) {
   return (
     (message.includes('kahoot_live') || message.includes('kahoot_session_questions')) &&
-    (message.includes('does not exist') ||
-      message.includes('Could not find the table') ||
-      message.includes('schema cache'))
+    (message.includes('does not exist') || message.includes('Could not find the table'))
   );
 }
 
-function kahootSetupMessage() {
+function kahootSetupMessage(detail?: string) {
+  if (detail && isSchemaCacheKahootError(detail)) {
+    return (
+      'Supabase sees the Kahoot tables but the API cache is stale. In SQL Editor run supabase/FIX_KAHOOT_VERIFY.sql (or: NOTIFY pgrst, ''reload schema'';), wait 10 seconds, hard-refresh this page. If VERIFY shows false, run FIX_KAHOOT_LIVE.sql first.'
+    );
+  }
   return (
-    'Live quiz tables are not set up in Supabase yet. In your Supabase project: SQL Editor → New query → paste the contents of supabase/FIX_KAHOOT_LIVE.sql from this website project → Run. Then refresh this page. (Optional: run supabase/FIX_KAHOOT_REALTIME.sql for faster live updates.)'
+    'Live quiz tables are missing in Supabase. SQL Editor → run supabase/FIX_KAHOOT_LIVE.sql, then supabase/FIX_KAHOOT_VERIFY.sql, then refresh. (Do not run FIX_KAHOOT_REALTIME.sql until VERIFY shows all true.)'
   );
 }
 
@@ -43,8 +50,8 @@ export async function GET(request: Request) {
     .maybeSingle();
 
   if (error) {
-    if (isMissingKahootTable(error.message)) {
-      return NextResponse.json({ error: kahootSetupMessage() }, { status: 503 });
+    if (isMissingKahootTable(error.message) || isSchemaCacheKahootError(error.message)) {
+      return NextResponse.json({ error: kahootSetupMessage(error.message) }, { status: 503 });
     }
     return NextResponse.json({ error: formatDatabaseError(error.message) }, { status: 500 });
   }
@@ -121,8 +128,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ session: data });
     }
 
-    if (isMissingKahootTable(error.message)) {
-      return NextResponse.json({ error: kahootSetupMessage() }, { status: 503 });
+    if (isMissingKahootTable(error.message) || isSchemaCacheKahootError(error.message)) {
+      return NextResponse.json({ error: kahootSetupMessage(error.message) }, { status: 503 });
     }
 
     if (!error.message.includes('duplicate') && !error.message.includes('unique')) {
