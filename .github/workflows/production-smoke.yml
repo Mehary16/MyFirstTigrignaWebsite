@@ -1,0 +1,28 @@
+name: Production smoke
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Public routes and platform health endpoint
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://my-first-tigrigna-website.vercel.app' }}
+        run: node scripts/smoke-production.mjs
+
+      - name: Optional authenticated platform health (deploy gate)
+        if: ${{ secrets.PLATFORM_HEALTH_COOKIE != '' }}
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://my-first-tigrigna-website.vercel.app' }}
+          PLATFORM_HEALTH_COOKIE: ${{ secrets.PLATFORM_HEALTH_COOKIE }}
+        run: node scripts/smoke-platform-health.mjs

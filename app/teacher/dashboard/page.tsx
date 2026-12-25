@@ -12,6 +12,7 @@ import DashboardAccountLinks from '../../../components/DashboardAccountLinks';
 import DashboardHeaderActions from '../../../components/DashboardHeaderActions';
 import LogoutButton from '../../../components/LogoutButton';
 import DatabaseSetupAlert from '../../../components/DatabaseSetupAlert';
+import TeacherPlatformHealthLink from '../../../components/TeacherPlatformHealthLink';
 import DashboardTodayStrip from '../../../components/DashboardTodayStrip';
 import { Badge, PageHeader } from '../../../components/ui';
 import { isTeacherUser } from '../../../lib/auth';
@@ -121,6 +122,7 @@ export default async function TeacherDashboardPage({
         <DashboardScrollTarget />
       </Suspense>
       <DatabaseSetupAlert message={setupMessage} />
+      <TeacherPlatformHealthLink />
 
       <PageHeader
         eyebrow="Teacher Dashboard / ናይ መምህር ዳሽቦርድ"

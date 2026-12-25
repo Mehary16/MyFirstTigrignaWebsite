@@ -28,3 +28,5 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: example-anon-key
           NEXT_PUBLIC_SITE_URL: https://example.com
           ADMIN_EMAIL: teacher@example.com
+
+      - run: npm run smoke:build
