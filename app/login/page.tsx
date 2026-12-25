@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ComponentProps } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { BookOpen, Eye, EyeOff, GraduationCap, Sparkles, Users } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -251,19 +251,22 @@ export default function LoginPage() {
     window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
   };
 
-  const redirectAuthenticatedUser = async (options?: { accountType?: 'Student' | 'Parent'; fullName?: string; classGrade?: ClassGrade | null }) => {
-    const syncedPath = await syncRoleAndGetDashboardPath(options);
-    if (syncedPath) {
-      router.replace(syncedPath);
-      return;
-    }
+  const redirectAuthenticatedUser = useCallback(
+    async (options?: { accountType?: 'Student' | 'Parent'; fullName?: string; classGrade?: ClassGrade | null }) => {
+      const syncedPath = await syncRoleAndGetDashboardPath(options);
+      if (syncedPath) {
+        router.replace(syncedPath);
+        return;
+      }
 
-    const { data } = await supabase.auth.getUser();
-    if (data.user) {
-      const path = await resolveDashboardPath(supabase, data.user.id, data.user);
-      router.replace(path);
-    }
-  };
+      const { data } = await supabase.auth.getUser();
+      if (data.user) {
+        const path = await resolveDashboardPath(supabase, data.user.id, data.user);
+        router.replace(path);
+      }
+    },
+    [router, supabase]
+  );
 
   useEffect(() => {
     const checkSession = async () => {
@@ -278,7 +281,7 @@ export default function LoginPage() {
       }
     };
     checkSession();
-  }, [router, supabase]);
+  }, [redirectAuthenticatedUser, router, supabase]);
 
   const handleSubmit: NonNullable<ComponentProps<'form'>['onSubmit']> = async (event) => {
     event.preventDefault();
