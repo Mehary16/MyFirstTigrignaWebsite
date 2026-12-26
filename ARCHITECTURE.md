@@ -31,6 +31,7 @@ Teacher workspace tabs load **only that tab’s data** on the server (`lib/loadT
 |--------|------|------|
 | `loadStudentDashboard.ts` | Student dashboard | **Today mode** (G1–G2): lessons, assignments, notifications, lesson views only. **Full** (`?view=full` or G3+): adds materials, submissions, grades, announcements, live classes. |
 | `loadTeacherDashboard.ts` | Teacher dashboard | **Core** always: students, submission meta, notifications, tab counts. **Tab slice**: overview / homework / teaching / grades / communication each fetch only what that tab needs. |
+| `loadParentDashboard.ts` | Parent dashboard | **This week** (default): linked children, notifications, per-child lesson/homework metrics only. **Full** (`?view=full`): announcements, live classes, homework detail, grade tables. |
 
 Compose UI from loaders in thin `app/**/page.tsx` files; avoid fetching in client shells except where already required (e.g. teacher submission grid refresh).
 
@@ -68,4 +69,5 @@ Public buckets (lesson materials, alphabet audio) remain appropriate for classro
 npm run lint && npm run typecheck && npm run build && npm run smoke:build
 npm run smoke:production   # live URL
 npm run smoke:api-auth     # all API routes reject anonymous access
+npm run test:e2e           # Playwright (starts prod server on :3098 unless PLAYWRIGHT_BASE_URL is set)
 ```
