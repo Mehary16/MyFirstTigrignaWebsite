@@ -28,7 +28,7 @@ export async function deleteAlphabetActivities(db: SupabaseClient, ids: string[]
       ok: false as const,
       status: 404,
       error:
-        'No activity entries were removed. Run supabase/FIX_ALPHABET_ACTIVITY_MANAGE.sql in Supabase, or add SUPABASE_SERVICE_ROLE_KEY to .env.local.'
+        'No activity entries were removed. Run supabase/historical/FIX_ALPHABET_ACTIVITY_MANAGE.sql in Supabase, or add SUPABASE_SERVICE_ROLE_KEY to .env.local.'
     };
   }
 

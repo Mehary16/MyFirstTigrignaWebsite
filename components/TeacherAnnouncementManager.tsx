@@ -86,9 +86,9 @@ export default function TeacherAnnouncementManager({ initialAnnouncements }: Tea
 
       if (!response.ok || !payload.announcement) {
         const hint = payload.error?.includes('announcements')
-          ? ' Run supabase/FIX_ANNOUNCEMENTS.sql in Supabase SQL Editor, then try again.'
+          ? ' Run supabase/historical/FIX_ANNOUNCEMENTS.sql in Supabase SQL Editor, then try again.'
           : payload.error?.includes('file_url') || payload.error?.includes('file_name')
-            ? ' Run supabase/FIX_ASSIGNMENT_ANNOUNCEMENT_ATTACHMENTS.sql in Supabase SQL Editor, then try again.'
+            ? ' Run supabase/historical/FIX_ASSIGNMENT_ANNOUNCEMENT_ATTACHMENTS.sql in Supabase SQL Editor, then try again.'
             : '';
         setStatus(`Could not post announcement: ${payload.error ?? 'Unknown error'}${hint}`);
         return;
@@ -208,7 +208,7 @@ export default function TeacherAnnouncementManager({ initialAnnouncements }: Tea
 
       if (error) {
         const hint = error.message.includes('announcements')
-          ? ' Run supabase/FIX_ANNOUNCEMENTS.sql in Supabase SQL Editor, then try again.'
+          ? ' Run supabase/historical/FIX_ANNOUNCEMENTS.sql in Supabase SQL Editor, then try again.'
           : '';
         setStatus(`Could not update announcement: ${error.message}${hint}`);
         return;

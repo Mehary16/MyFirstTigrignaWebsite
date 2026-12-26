@@ -21,7 +21,7 @@ export default async function StudentDashboardPage({ searchParams }: StudentDash
   let errorMessage: string | null = null;
 
   try {
-    data = await loadStudentDashboardData();
+    data = await loadStudentDashboardData(view);
   } catch (error) {
     rethrowIfNextNavigation(error);
     errorMessage = formatDatabaseError(error instanceof Error ? error.message : null);

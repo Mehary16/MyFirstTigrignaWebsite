@@ -95,7 +95,7 @@ export default function TeacherAssignmentManager({ initialAssignments }: Teacher
       if (!response.ok || !payload.assignment) {
         const hint =
           payload.error?.includes('file_url') || payload.error?.includes('file_name')
-            ? ' Run supabase/FIX_ASSIGNMENT_ANNOUNCEMENT_ATTACHMENTS.sql in Supabase SQL Editor, then try again.'
+            ? ' Run supabase/historical/FIX_ASSIGNMENT_ANNOUNCEMENT_ATTACHMENTS.sql in Supabase SQL Editor, then try again.'
             : '';
         setStatus(`Could not create assignment: ${payload.error ?? 'Unknown error'}${hint}`);
         return;

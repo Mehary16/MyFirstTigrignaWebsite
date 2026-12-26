@@ -34,7 +34,7 @@ export async function writeAuditLog(event: AuditLogEvent) {
       if (process.env.NODE_ENV !== 'production') {
         console.info('[audit:fallback]', payload);
       }
-      return { stored: false, error: 'Run supabase/FIX_AUDIT_LOGS.sql to enable audit logs.' };
+      return { stored: false, error: 'Run supabase/historical/FIX_AUDIT_LOGS.sql to enable audit logs.' };
     }
 
     return { stored: false, error: error.message };

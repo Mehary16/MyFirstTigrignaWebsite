@@ -47,7 +47,7 @@ In the Supabase SQL Editor, run scripts in this order:
 
 1. `supabase/RUN_THIS_FIRST.sql`
 2. `supabase/schema.sql`
-3. Other `supabase/FIX_*.sql` files as needed for your setup
+3. Other `supabase/historical/FIX_*.sql` files as needed for your setup
 
 ### 4. Run locally
 

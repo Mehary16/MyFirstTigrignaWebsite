@@ -1,21 +1,24 @@
 # Supabase migrations
 
-This folder holds **numbered migrations** used for early features. Most production fixes live as idempotent **`FIX_*.sql`** scripts in `supabase/` because they were added incrementally.
+Numbered, idempotent SQL for this project. **Do not** run scripts at random.
 
-**Do not pick scripts at random.** Follow the single ordered checklist:
+## How to use
 
-→ **[PLATFORM_SETUP.md](../PLATFORM_SETUP.md)**
+1. Follow the ordered checklist in **[PLATFORM_SETUP.md](../PLATFORM_SETUP.md)**.  
+2. Prefer **`migrations/00N_*.sql`** for steps that have a matching file below.  
+3. Legacy one-off scripts live in **[historical/](../historical/)** (archive only).
 
-## Numbered files here
+## Numbered migrations
 
-| File | Purpose |
-|------|---------|
-| `001_student_controls.sql` | Student suspend / profile controls (overlaps parts of `FIX_STUDENT_PROFILES.sql`) |
-| `002_homework_submissions.sql` | Submissions schema + homework bucket |
-| `003_parents_grades_storage.sql` | Parent/grades features + storage |
+| File | Purpose | PLATFORM_SETUP phase |
+|------|---------|----------------------|
+| `001_student_controls.sql` | Student suspend / profile controls | Phase 2 |
+| `002_homework_submissions.sql` | Submissions schema + homework bucket | Phase 1–3 |
+| `003_parents_grades_storage.sql` | Parent links, grades, storage | Phase 2 |
+| `004_student_submissions_storage_private.sql` | **Private** homework bucket + storage RLS | Phase 3 |
 
-If you already ran **`RUN_THIS_FIRST.sql`** and the relevant **`FIX_*.sql`** steps from **PLATFORM_SETUP.md**, you may **skip** a numbered migration when its objects already exist (scripts use `if not exists` where possible).
+Also run **`RUN_THIS_FIRST.sql`** once on an empty project (bootstrap), then **`FIX_RLS_RECURSION.sql`** from `historical/` if profiles policies recurse.
 
-## Target state
+## Adding migration `005+`
 
-Long term, new changes should append **`004_*.sql`** (or use Supabase CLI migrations) instead of new `FIX_*.sql` names. Until that migration path is fully adopted, **PLATFORM_SETUP.md** remains the source of truth for teachers and deployers.
+New database changes: add `005_short_name.sql` here and one bullet in **PLATFORM_SETUP.md**. Do not add new `FIX_*.sql` files in `supabase/` root.

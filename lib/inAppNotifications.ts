@@ -129,7 +129,7 @@ async function createParentContentNotifications(payload: {
       return {
         configured: false,
         created: 0,
-        error: 'Run supabase/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
+        error: 'Run supabase/historical/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
       };
     }
 
@@ -192,7 +192,7 @@ async function createParentContentNotifications(payload: {
         return {
           configured: false,
           created: 0,
-          error: 'Run supabase/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
+          error: 'Run supabase/historical/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
         };
       }
       return { configured: true, created: 0, error: insertError.message };
@@ -247,7 +247,7 @@ async function createParentContentNotifications(payload: {
       return {
         configured: false,
         created: 0,
-        error: 'Run supabase/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
+        error: 'Run supabase/historical/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
       };
     }
     return { configured: true, created: 0, error: insertError.message };
@@ -282,7 +282,7 @@ async function insertNotificationsWithAdmin(
       return {
         configured: false,
         created: 0,
-        error: 'Run supabase/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
+        error: 'Run supabase/historical/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
       };
     }
     return { configured: true, created: 0, error: studentsError.message };
@@ -322,7 +322,7 @@ async function insertNotificationsWithAdmin(
       return {
         configured: false,
         created: 0,
-        error: 'Run supabase/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
+        error: 'Run supabase/historical/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
       };
     }
     return { configured: true, created: 0, error: insertError.message };
@@ -358,7 +358,7 @@ async function insertNotificationsWithRpc(
       return {
         configured: false,
         created: 0,
-        error: 'Run supabase/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
+        error: 'Run supabase/historical/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
       };
     }
     return { configured: true, created: 0, error: error.message };
@@ -430,7 +430,7 @@ export async function createTeacherSubmissionNotifications(
         return {
           configured: false,
           created: 0,
-          error: 'Run supabase/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
+          error: 'Run supabase/historical/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
         };
       }
       return { configured: true, created: 0, error: teachersError.message };
@@ -466,7 +466,7 @@ export async function createTeacherSubmissionNotifications(
         return {
           configured: false,
           created: 0,
-          error: 'Run supabase/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
+          error: 'Run supabase/historical/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
         };
       }
       return { configured: true, created: 0, error: insertError.message };
@@ -486,7 +486,7 @@ export async function createTeacherSubmissionNotifications(
       return {
         configured: false,
         created: 0,
-        error: 'Run supabase/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
+        error: 'Run supabase/historical/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
       };
     }
     return { configured: true, created: 0, error: error.message };
@@ -520,7 +520,7 @@ export async function createStudentGradeNotification(payload: {
       return {
         configured: false,
         created: 0,
-        error: 'Run supabase/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
+        error: 'Run supabase/historical/FIX_NOTIFICATIONS.sql in Supabase SQL Editor.'
       };
     }
     return { configured: true, created: 0, error: studentError.message };
@@ -550,7 +550,7 @@ export async function createStudentGradeNotification(payload: {
       return {
         configured: false,
         created: 0,
-        error: 'Run supabase/FIX_NOTIFICATIONS.sql and FIX_NOTIFICATIONS_GRADES.sql in Supabase.'
+        error: 'Run supabase/historical/FIX_NOTIFICATIONS.sql and historical/FIX_NOTIFICATIONS_GRADES.sql in Supabase.'
       };
     }
     return { configured: true, created: 0, error: insertError.message };

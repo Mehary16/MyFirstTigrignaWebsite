@@ -455,7 +455,7 @@ export default function TeacherAlphabetActivity() {
       )}
 
       <p className="mt-3 text-xs text-slate-500">
-        Run <code className="rounded bg-slate-100 px-1">supabase/FIX_ALPHABET_ACTIVITY_MANAGE.sql</code> once if edit or
+        Run <code className="rounded bg-slate-100 px-1">supabase/historical/FIX_ALPHABET_ACTIVITY_MANAGE.sql</code> once if edit or
         remove shows a permission error.
       </p>
     </div>
