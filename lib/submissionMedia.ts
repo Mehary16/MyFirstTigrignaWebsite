@@ -3,6 +3,9 @@ import { readJsonResponse } from './readJsonResponse';
 import { STORAGE_BUCKETS } from './storageBuckets';
 import { formatDatabaseError } from './supabaseErrors';
 import { MAX_FREE_FILE_BYTES } from './uploadLimits';
+import { getSubmissionStoragePath } from './submissionStorage';
+
+export { getSubmissionStoragePath } from './submissionStorage';
 
 export type SubmissionType = 'link' | 'video' | 'image' | 'document';
 
@@ -119,18 +122,8 @@ export async function uploadStudentSubmission(
   };
 }
 
-export function getSubmissionStoragePathFromPublicUrl(publicUrl: string | null | undefined) {
-  if (!publicUrl) return null;
-
-  const marker = `/storage/v1/object/public/${STORAGE_BUCKETS.studentSubmissions}/`;
-  const index = publicUrl.indexOf(marker);
-  if (index === -1) return null;
-
-  return decodeURIComponent(publicUrl.slice(index + marker.length));
-}
-
-export async function deleteStudentSubmissionFile(supabase: SupabaseClient, publicUrl: string | null | undefined) {
-  const filePath = getSubmissionStoragePathFromPublicUrl(publicUrl);
+export async function deleteStudentSubmissionFile(supabase: SupabaseClient, storedUrl: string | null | undefined) {
+  const filePath = getSubmissionStoragePath(storedUrl);
   if (!filePath) return;
 
   const { error } = await supabase.storage.from(STORAGE_BUCKETS.studentSubmissions).remove([filePath]);

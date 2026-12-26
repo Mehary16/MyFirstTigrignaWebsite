@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "smoke:build": "node scripts/smoke-build.mjs",
     "smoke:production": "node scripts/smoke-production.mjs",
-    "smoke:platform": "node scripts/smoke-platform-health.mjs"
+    "smoke:platform": "node scripts/smoke-platform-health.mjs",
+    "smoke:api-auth": "node scripts/smoke-api-auth.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",

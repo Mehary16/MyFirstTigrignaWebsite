@@ -21,8 +21,10 @@ async function ensureBucket({ id, fileSizeLimit }: BucketConfig) {
   const exists = buckets?.some((bucket) => bucket.id === id);
   if (exists) return true;
 
+  const isPrivateStudentBucket = id === STORAGE_BUCKETS.studentSubmissions;
+
   const { error: createError } = await admin.storage.createBucket(id, {
-    public: true,
+    public: !isPrivateStudentBucket,
     fileSizeLimit
   });
 

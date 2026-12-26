@@ -1,4 +1,5 @@
-import { getSubmissionViewLabel, type SubmissionType } from '../lib/submissionMedia';
+import { type SubmissionType } from '../lib/submissionMedia';
+import SubmissionMediaLink from './SubmissionMediaLink';
 
 export type ParentSubmissionRow = {
   id: string;
@@ -48,14 +49,11 @@ export default function ParentHomeworkView({ submissions, childName }: ParentHom
                     </p>
                   </div>
                   {submission.video_url && (
-                    <a
-                      href={submission.video_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
-                    >
-                      {getSubmissionViewLabel(submission.submission_type as SubmissionType)}
-                    </a>
+                    <SubmissionMediaLink
+                      storedUrl={submission.video_url}
+                      submissionType={submission.submission_type as SubmissionType}
+                      buttonClassName="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+                    />
                   )}
                 </div>
                 {submission.notes && <p className="mt-2 text-sm text-slate-600">Student notes: {submission.notes}</p>}

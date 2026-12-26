@@ -9,12 +9,12 @@ import {
   SUBMISSION_TYPE_LABELS,
   VIDEO_TOO_LONG_MESSAGE,
   formatFileSize,
-  getSubmissionViewLabel,
   inferSubmissionTypeFromFile,
   uploadStudentSubmission,
   validateVideoDuration,
   type SubmissionType
 } from '../lib/submissionMedia';
+import SubmissionMediaLink from './SubmissionMediaLink';
 
 export type StudentSubmissionRow = {
   id: string;
@@ -308,14 +308,11 @@ export default function StudentSubmissionList({ studentId, initialSubmissions }:
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {submission.video_url && (
-                    <a
-                      href={submission.video_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-                    >
-                      {getSubmissionViewLabel(submissionType)}
-                    </a>
+                    <SubmissionMediaLink
+                      storedUrl={submission.video_url}
+                      submissionType={submissionType}
+                      buttonClassName="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+                    />
                   )}
                   <button
                     type="button"

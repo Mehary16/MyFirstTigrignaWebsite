@@ -7,6 +7,7 @@ import {
   type SubmissionType
 } from '../../../../lib/submissionMedia';
 import { requireStudent } from '../../../../lib/apiAuth';
+import { normalizeStoredSubmissionMediaPath } from '../../../../lib/submissionStorage';
 
 export async function POST(request: Request) {
   const auth = await requireStudent();
@@ -55,10 +56,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 
-  const { data: publicData } = supabase.storage.from(STORAGE_BUCKETS.studentSubmissions).getPublicUrl(uploadData.path);
-
   return NextResponse.json({
-    mediaUrl: publicData.publicUrl,
+    mediaUrl: normalizeStoredSubmissionMediaPath(uploadData.path),
     fileName: file.name
   });
 }

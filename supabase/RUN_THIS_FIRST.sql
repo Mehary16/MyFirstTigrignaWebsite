@@ -265,16 +265,16 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 insert into storage.buckets (id, name, public, file_size_limit)
-values ('student-submissions', 'student-submissions', true, 52428800)
-on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit;
+values ('student-submissions', 'student-submissions', false, 52428800)
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit;
 
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('lesson-materials', 'lesson-materials', true, 52428800)
 on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit;
 
 drop policy if exists "student submissions public read" on storage.objects;
-create policy "student submissions public read"
-  on storage.objects for select using (bucket_id = 'student-submissions');
+
+-- Run FIX_STUDENT_SUBMISSIONS_STORAGE_PRIVATE.sql next for homework read/delete policies.
 
 drop policy if exists "active students upload submissions" on storage.objects;
 create policy "active students upload submissions"

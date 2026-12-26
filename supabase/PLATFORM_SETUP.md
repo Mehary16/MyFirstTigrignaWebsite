@@ -29,6 +29,7 @@ After deploying the app, a **Teacher** can verify the project at **`GET /api/hea
 
 - [ ] **`FIX_SUBMISSIONS_ASSIGNMENTS.sql`** — Assignments table and submission links.
 - [ ] **`FIX_SUBMISSIONS_MANAGE.sql`** — Teacher review / feedback columns.
+- [ ] **`FIX_STUDENT_SUBMISSIONS_STORAGE_PRIVATE.sql`** — **Required for child privacy:** private homework bucket + RLS (replaces public read). Run after Phase 1 bootstrap.
 - [ ] **`FIX_STUDENT_DELETE.sql`** — Safe student deletion helpers (admin flows).
 - [ ] **`FIX_ASSIGNMENT_ANNOUNCEMENT_ATTACHMENTS.sql`** — Attachment metadata on assignments/announcements.
 

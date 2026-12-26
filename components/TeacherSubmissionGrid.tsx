@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { createBrowserSupabaseClient } from '../lib/supabaseClient';
 import { formatDatabaseError } from '../lib/supabaseErrors';
 import { highlightScrollTarget } from '../lib/notificationLinks';
-import { getSubmissionViewLabel, type SubmissionType } from '../lib/submissionMedia';
+import { type SubmissionType } from '../lib/submissionMedia';
+import SubmissionMediaLink from './SubmissionMediaLink';
 
 type SubmissionRow = {
   id: string;
@@ -169,7 +170,6 @@ export default function TeacherSubmissionGrid({
         {submissions.map((submission) => {
           const studentName = getStudentName(submission.profiles);
           const assignmentTitle = getAssignmentTitle(submission.assignments);
-          const mediaUrl = submission.video_url;
           return (
             <article
               key={submission.id}
@@ -186,15 +186,12 @@ export default function TeacherSubmissionGrid({
                     {submission.file_name ? ` · ${submission.file_name}` : ''}
                   </p>
                 </div>
-                {mediaUrl ? (
-                  <a
-                    href={mediaUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700"
-                  >
-                    {getSubmissionViewLabel(submission.submission_type)}
-                  </a>
+                {submission.video_url ? (
+                  <SubmissionMediaLink
+                    storedUrl={submission.video_url}
+                    submissionType={submission.submission_type}
+                    buttonClassName="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700"
+                  />
                 ) : (
                   <span className="text-sm text-slate-500">No file attached</span>
                 )}
