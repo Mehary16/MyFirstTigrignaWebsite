@@ -20,6 +20,11 @@ jobs:
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://my-first-tigrigna-website.vercel.app' }}
         run: node scripts/smoke-production.mjs
 
+      - name: API routes reject anonymous access
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://my-first-tigrigna-website.vercel.app' }}
+        run: npm run smoke:api-auth
+
       - name: Optional authenticated platform health (deploy gate)
         if: ${{ secrets.PLATFORM_HEALTH_COOKIE != '' }}
         env:

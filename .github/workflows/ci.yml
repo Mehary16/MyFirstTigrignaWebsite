@@ -30,3 +30,14 @@ jobs:
           ADMIN_EMAIL: teacher@example.com
 
       - run: npm run smoke:build
+
+      - name: Start server for API auth smoke
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: example-anon-key
+          NEXT_PUBLIC_SITE_URL: https://example.com
+          ADMIN_EMAIL: teacher@example.com
+        run: |
+          npm run start -- -p 3099 &
+          sleep 8
+          SMOKE_BASE_URL=http://localhost:3099 npm run smoke:api-auth

@@ -30,8 +30,8 @@ export const PLATFORM_TABLE_CHECKS: { table: string; label: string; setupStep: s
 ];
 
 export const PLATFORM_STORAGE_BUCKETS = [
-  { id: 'homework-submissions', label: 'Homework uploads', setupStep: 'Core bootstrap (RUN_THIS_FIRST)' },
-  { id: 'teacher-materials', label: 'Teacher materials', setupStep: 'Core bootstrap (RUN_THIS_FIRST)' },
+  { id: 'student-submissions', label: 'Homework uploads', setupStep: 'Core bootstrap + FIX_STUDENT_SUBMISSIONS_STORAGE_PRIVATE' },
+  { id: 'lesson-materials', label: 'Teacher materials', setupStep: 'Core bootstrap (RUN_THIS_FIRST)' },
   { id: 'alphabet-audio', label: 'Alphabet audio recordings', setupStep: 'Alphabet audio storage' }
 ] as const;
 
