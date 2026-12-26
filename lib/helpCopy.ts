@@ -89,7 +89,11 @@ export const HELP_SECTIONS: HelpSection[] = [
           'Students cannot delete their own accounts. Ask your teacher to remove your account — teachers can do this from Teacher Dashboard → Students. Parents and teachers can delete their own account from Settings → Delete account: type DELETE to confirm and submit. This permanently removes login access.'
       }
     ]
-  },
+  }
+];
+
+/** Shown on /help only when logged in as Teacher (deployment / roadmap — not for families). */
+export const HELP_TEACHER_SECTIONS: HelpSection[] = [
   {
     title: 'Enterprise features (roadmap)',
     description: 'Planned or optional capabilities for larger deployments.',
