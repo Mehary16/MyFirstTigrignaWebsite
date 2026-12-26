@@ -25,7 +25,7 @@ export function formatDatabaseError(message: string | null | undefined) {
   }
 
   if (message.includes('infinite recursion') || (message.includes('profiles') && message.includes('policy'))) {
-    return 'Database security policies need a fix. Run supabase/FIX_RLS_RECURSION.sql in the Supabase SQL Editor, then refresh this page.';
+    return 'Database security policies need a fix. Run supabase/historical/FIX_RLS_RECURSION.sql in the Supabase SQL Editor, then refresh this page.';
   }
 
   if (message.includes('Bucket not found')) {
@@ -33,7 +33,7 @@ export function formatDatabaseError(message: string | null | undefined) {
   }
 
   if (message.includes('infinite recursion detected')) {
-    return 'Database security policies need a fix. Run supabase/FIX_RLS_RECURSION.sql in the Supabase SQL Editor, then refresh this page.';
+    return 'Database security policies need a fix. Run supabase/historical/FIX_RLS_RECURSION.sql in the Supabase SQL Editor, then refresh this page.';
   }
 
   if (

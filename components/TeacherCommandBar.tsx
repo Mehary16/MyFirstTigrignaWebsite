@@ -9,8 +9,9 @@ import type { LessonRow } from './TeacherLessonList';
 import type { AssignmentRow } from './TeacherAssignmentManager';
 import type { AnnouncementRow } from './TeacherAnnouncementManager';
 import { cn } from '../lib/cn';
+import type { TeacherTab } from '../lib/teacherDashboardTabs';
 
-export type TeacherTab = 'overview' | 'students' | 'homework' | 'teaching' | 'grades' | 'communication';
+export type { TeacherTab };
 
 type ContentFilter = 'all' | 'students' | 'lessons' | 'homework' | 'grades' | 'announcements';
 type GradeFilter = 'all' | ClassGrade;

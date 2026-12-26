@@ -1,6 +1,8 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   BookOpen,
   ClipboardList,
@@ -9,46 +11,43 @@ import {
   MessageSquare,
   Users
 } from 'lucide-react';
-import TeacherLessonForm from './TeacherLessonForm';
-import TeacherLessonList, { type LessonRow } from './TeacherLessonList';
-import TeacherMaterialForm from './TeacherMaterialForm';
-import TeacherMaterialList from './TeacherMaterialList';
-import TeacherSubmissionGrid from './TeacherSubmissionGrid';
-import TeacherStudentList from './TeacherStudentList';
-import type { StudentListItem } from '../lib/studentList';
-import TeacherGradeManager, { type GradeRow, type StudentOption } from './TeacherGradeManager';
-import TeacherParentLinkForm from './TeacherParentLinkForm';
-import TeacherAssignmentManager, { type AssignmentRow } from './TeacherAssignmentManager';
-import TeacherLiveClassManager, { type LiveClassRow } from './TeacherLiveClassManager';
-import TeacherAnnouncementManager, { type AnnouncementRow } from './TeacherAnnouncementManager';
+import type { TeacherDashboardShellData } from '../lib/loadTeacherDashboard';
+import { parseTeacherTab, teacherDashboardHref, type TeacherTab } from '../lib/teacherDashboardTabs';
 import TeacherCommandBar from './TeacherCommandBar';
-import TeacherPlatformReadiness from './TeacherPlatformReadiness';
-import type { MaterialRow } from '../lib/teacherMaterials';
-import { PLATFORM_READINESS_INTRO } from '../lib/helpCopy';
+import TeacherTabSkeleton from './teacher/TeacherTabSkeleton';
 import Button from './ui/Button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from './ui';
+import { Card } from './ui';
 import { cn } from '../lib/cn';
 
-type TeacherDashboardShellProps = {
-  studentList: StudentListItem[];
-  studentCount: number;
-  studentOptions: StudentOption[];
-  grades: GradeRow[];
-  documents: MaterialRow[];
-  lessons: LessonRow[];
-  assignments: AssignmentRow[];
-  liveClasses: LiveClassRow[];
-  announcements: AnnouncementRow[];
+const TeacherOverviewTab = dynamic(() => import('./teacher/tabs/TeacherOverviewTab'), {
+  loading: () => <TeacherTabSkeleton />
+});
+const TeacherStudentsTab = dynamic(() => import('./teacher/tabs/TeacherStudentsTab'), {
+  loading: () => <TeacherTabSkeleton />
+});
+const TeacherHomeworkTab = dynamic(() => import('./teacher/tabs/TeacherHomeworkTab'), {
+  loading: () => <TeacherTabSkeleton />
+});
+const TeacherTeachingTab = dynamic(() => import('./teacher/tabs/TeacherTeachingTab'), {
+  loading: () => <TeacherTabSkeleton />
+});
+const TeacherGradesTab = dynamic(() => import('./teacher/tabs/TeacherGradesTab'), {
+  loading: () => <TeacherTabSkeleton />
+});
+const TeacherCommunicationTab = dynamic(() => import('./teacher/tabs/TeacherCommunicationTab'), {
+  loading: () => <TeacherTabSkeleton />
+});
+
+type TeacherDashboardShellProps = TeacherDashboardShellData & {
   initialTab?: string | null;
   highlightSubmissionId?: string | null;
+  tabCounts: {
+    students: number;
+    assignments: number;
+    announcements: number;
+    upcomingLive: number;
+  };
 };
-
-type TeacherTab = 'overview' | 'students' | 'homework' | 'teaching' | 'grades' | 'communication';
-
-function parseTeacherTab(value?: string | null): TeacherTab {
-  const tabs: TeacherTab[] = ['overview', 'students', 'homework', 'teaching', 'grades', 'communication'];
-  return tabs.includes(value as TeacherTab) ? (value as TeacherTab) : 'overview';
-}
 
 type TabConfig = {
   id: TeacherTab;
@@ -66,28 +65,6 @@ const TABS: TabConfig[] = [
   { id: 'communication', label: 'Communication', subtitle: 'Announcements and live classes', icon: MessageSquare }
 ];
 
-function SectionCard({
-  title,
-  description,
-  children
-}: {
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Card variant="elevated">
-      {title || description ? (
-        <CardHeader>
-          {title ? <CardTitle>{title}</CardTitle> : null}
-          {description ? <CardDescription>{description}</CardDescription> : null}
-        </CardHeader>
-      ) : null}
-      <CardContent>{children}</CardContent>
-    </Card>
-  );
-}
-
 export default function TeacherDashboardShell({
   studentList,
   studentCount,
@@ -99,43 +76,28 @@ export default function TeacherDashboardShell({
   liveClasses,
   announcements,
   initialTab,
-  highlightSubmissionId
+  highlightSubmissionId,
+  tabCounts
 }: TeacherDashboardShellProps) {
-  const [activeTab, setActiveTab] = useState<TeacherTab>(() => parseTeacherTab(initialTab));
+  const router = useRouter();
+  const activeTab = parseTeacherTab(initialTab);
   const [showQuickActions, setShowQuickActions] = useState(false);
   const quickActionsRef = useRef<HTMLDivElement | null>(null);
-  const [referenceTime] = useState(() => Date.now());
 
-  const overview = useMemo(() => {
-    const activeStudents = studentList.filter((student) => student.is_active).length;
-    const pendingReview = studentList.reduce((sum, student) => sum + student.submission_count, 0);
-    const upcomingClasses = liveClasses.filter(
-      (item) => new Date(item.scheduled_at).getTime() >= referenceTime
-    ).length;
-    const latestAnnouncements = announcements.slice(0, 2);
-    const latestAssignments = assignments.slice(0, 3);
-    const latestLessons = lessons.slice(0, 3);
-
-    return {
-      activeStudents,
-      pendingReview,
-      upcomingClasses,
-      latestAnnouncements,
-      latestAssignments,
-      latestLessons
-    };
-  }, [announcements, assignments, lessons, liveClasses, referenceTime, studentList]);
+  const goTab = (tab: TeacherTab) => {
+    router.push(teacherDashboardHref(tab, tab === 'homework' ? highlightSubmissionId : null));
+  };
 
   const tabLabels = useMemo(
     () => ({
       overview: 'Overview',
-      students: `Students (${studentCount})`,
-      homework: `Homework (${assignments.length})`,
+      students: `Students (${tabCounts.students})`,
+      homework: `Homework (${tabCounts.assignments})`,
       teaching: 'Teaching',
       grades: 'Grades',
-      communication: `Communication (${overview.upcomingClasses} live · ${announcements.length} ann)`
+      communication: `Communication (${tabCounts.upcomingLive} live · ${tabCounts.announcements} ann)`
     }),
-    [announcements.length, assignments.length, overview.upcomingClasses, studentCount]
+    [tabCounts.announcements, tabCounts.assignments, tabCounts.students, tabCounts.upcomingLive]
   );
 
   useEffect(() => {
@@ -164,50 +126,33 @@ export default function TeacherDashboardShell({
             </Button>
 
             {showQuickActions && (
-                <div className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card-lg">
+              <div className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card-lg">
+                {(
+                  [
+                    ['teaching', 'Add lesson'],
+                    ['homework', 'Create assignment'],
+                    ['communication', 'Post announcement'],
+                    ['grades', 'Add grade']
+                  ] as const
+                ).map(([tab, label], index) => (
                   <button
+                    key={tab}
                     type="button"
                     onClick={() => {
-                      setActiveTab('teaching');
+                      goTab(tab);
                       setShowQuickActions(false);
                     }}
-                    className="block w-full px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                    className={cn(
+                      'block w-full px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50',
+                      index > 0 && 'border-t border-slate-100'
+                    )}
                   >
-                    Add lesson
+                    {label}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('homework');
-                      setShowQuickActions(false);
-                    }}
-                    className="block w-full border-t border-slate-100 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                  >
-                    Create assignment
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('communication');
-                      setShowQuickActions(false);
-                    }}
-                    className="block w-full border-t border-slate-100 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                  >
-                    Post announcement
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('grades');
-                      setShowQuickActions(false);
-                    }}
-                    className="block w-full border-t border-slate-100 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                  >
-                    Add grade
-                  </button>
-                </div>
-              )}
-            </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <TeacherCommandBar
@@ -216,7 +161,7 @@ export default function TeacherDashboardShell({
           assignments={assignments}
           grades={grades}
           announcements={announcements}
-          onNavigate={setActiveTab}
+          onNavigate={goTab}
         />
 
         <div className="mt-5 flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0 xl:grid-cols-6">
@@ -224,7 +169,7 @@ export default function TeacherDashboardShell({
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => goTab(tab.id)}
               className={cn(
                 'min-w-[11rem] shrink-0 snap-start rounded-2xl border px-4 py-4 text-left transition lg:min-w-0',
                 activeTab === tab.id
@@ -243,156 +188,25 @@ export default function TeacherDashboardShell({
       </Card>
 
       <div key={activeTab} className="animate-fade-in">
-      {activeTab === 'overview' && (
-        <div className="space-y-6">
-        <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-          <div className="space-y-6">
-            <SectionCard title="Recent Assignments" description="The latest homework tasks you created for students.">
-              {overview.latestAssignments.length ? (
-                <div className="space-y-3">
-                  {overview.latestAssignments.map((assignment) => (
-                    <div key={assignment.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                      <p className="font-semibold text-slate-900">{assignment.title}</p>
-                      <p className="mt-1 text-sm text-slate-600">{assignment.description || 'No description added.'}</p>
-                      <p className="mt-2 text-xs text-amber-700">
-                        {assignment.due_date ? `Due ${new Date(assignment.due_date).toLocaleString()}` : 'No due date'}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState title="No assignments yet." description="Create your first homework task from the Homework tab." />
-              )}
-            </SectionCard>
-
-            <SectionCard title="Latest Lessons" description="A quick view of the most recent lesson library entries.">
-              {overview.latestLessons.length ? (
-                <div className="space-y-3">
-                  {overview.latestLessons.map((lesson) => (
-                    <div key={lesson.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-semibold text-slate-900">{lesson.title}</p>
-                        {lesson.level ? (
-                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">{lesson.level}</span>
-                        ) : null}
-                      </div>
-                      <p className="mt-1 text-sm text-slate-600">{lesson.description || 'No description added.'}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState title="No lessons added yet." description="Add lessons from the Teaching tab to build your library." />
-              )}
-            </SectionCard>
-          </div>
-
-          <div className="space-y-6">
-            <SectionCard title="Latest Announcements" description="Recent messages sent to students and parents.">
-              {overview.latestAnnouncements.length ? (
-                <div className="space-y-3">
-                  {overview.latestAnnouncements.map((announcement) => (
-                    <div key={announcement.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                      <p className="font-semibold text-slate-900">{announcement.title}</p>
-                      <p className="mt-1 text-xs text-slate-500">{new Date(announcement.created_at).toLocaleString()}</p>
-                      <p className="mt-2 text-sm text-slate-600">{announcement.body}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState title="No announcements posted yet." description="Share updates with students and parents from Communication." />
-              )}
-            </SectionCard>
-
-            <SectionCard title="Upcoming Live Classes" description="Sessions students and parents will see next.">
-              {liveClasses.length ? (
-                <div className="space-y-3">
-                  {liveClasses.slice(0, 3).map((liveClass) => (
-                    <div key={liveClass.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                      <p className="font-semibold text-slate-900">{liveClass.title}</p>
-                      <p className="mt-1 text-sm text-slate-600">{new Date(liveClass.scheduled_at).toLocaleString()}</p>
-                      <p className="mt-1 text-xs text-slate-500">{liveClass.duration_minutes} minutes</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState title="No live classes scheduled yet." description="Schedule a session so students and parents can see it on their dashboards." />
-              )}
-            </SectionCard>
-          </div>
-        </div>
-
-        <SectionCard
-          title={PLATFORM_READINESS_INTRO.title}
-          description="How the portal is built today — visible to teachers only on this Overview tab."
-        >
-          <TeacherPlatformReadiness />
-        </SectionCard>
-        </div>
-      )}
-
-      {activeTab === 'students' && (
-        <div className="space-y-6">
-          <SectionCard title="Student Management" description="Student List, Student Status, and Parent Linking">
-            <TeacherStudentList students={studentList} totalCount={studentCount} />
-          </SectionCard>
-          <SectionCard title="">
-            <TeacherParentLinkForm students={studentOptions} />
-          </SectionCard>
-        </div>
-      )}
-
-      {activeTab === 'homework' && (
-        <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
-          <SectionCard title="Assignments" description="Create structured homework with due dates and update existing tasks.">
-            <TeacherAssignmentManager initialAssignments={assignments} />
-          </SectionCard>
-          <SectionCard title="Submission Review" description="Open student work and leave helpful feedback quickly.">
-            <TeacherSubmissionGrid highlightSubmissionId={highlightSubmissionId} />
-          </SectionCard>
-        </div>
-      )}
-
-      {activeTab === 'teaching' && (
-        <div className="space-y-6">
-          <div className="grid gap-6 xl:grid-cols-2">
-            <SectionCard title="Add New Lesson" description="Create lesson entries with title, level, links, and video URLs.">
-              <TeacherLessonForm />
-            </SectionCard>
-            <SectionCard title="Manage Lessons">
-              <TeacherLessonList initialLessons={lessons} />
-            </SectionCard>
-          </div>
-
-          <div className="grid gap-6 xl:grid-cols-2">
-            <SectionCard title="Documents" description="Share PDFs, Word files, slide decks, and worksheets with students.">
-              <TeacherMaterialForm category="document" />
-              <TeacherMaterialList category="document" initialMaterials={documents} />
-            </SectionCard>
-            <SectionCard title="Video & Audio" description="Upload recordings or add media links for pronunciation and listening practice.">
-              <TeacherMaterialForm category="media" />
-              <TeacherMaterialList category="media" initialMaterials={documents} />
-            </SectionCard>
-          </div>
-        </div>
-      )}
-
-      {activeTab === 'grades' && (
-        <SectionCard title="Grades" description="Add scores, leave feedback, and import or export Excel grade sheets.">
-          <TeacherGradeManager students={studentOptions} initialGrades={grades} />
-        </SectionCard>
-      )}
-
-      {activeTab === 'communication' && (
-        <div className="grid gap-6 xl:grid-cols-2">
-          <SectionCard title="Announcements" description="Share updates with all students and parents.">
-            <TeacherAnnouncementManager initialAnnouncements={announcements} />
-          </SectionCard>
-          <SectionCard title="Live Classes" description="Schedule Zoom or Google Meet sessions for students and parents.">
-            <TeacherLiveClassManager initialClasses={liveClasses} />
-          </SectionCard>
-        </div>
-      )}
-
+        {activeTab === 'overview' && (
+          <TeacherOverviewTab
+            assignments={assignments}
+            lessons={lessons}
+            announcements={announcements}
+            liveClasses={liveClasses}
+          />
+        )}
+        {activeTab === 'students' && (
+          <TeacherStudentsTab studentList={studentList} studentCount={studentCount} studentOptions={studentOptions} />
+        )}
+        {activeTab === 'homework' && (
+          <TeacherHomeworkTab assignments={assignments} highlightSubmissionId={highlightSubmissionId} />
+        )}
+        {activeTab === 'teaching' && <TeacherTeachingTab lessons={lessons} documents={documents} />}
+        {activeTab === 'grades' && <TeacherGradesTab studentOptions={studentOptions} grades={grades} />}
+        {activeTab === 'communication' && (
+          <TeacherCommunicationTab announcements={announcements} liveClasses={liveClasses} />
+        )}
       </div>
     </div>
   );

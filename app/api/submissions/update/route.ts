@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          'Could not save changes. Run supabase/FIX_SUBMISSIONS_MANAGE.sql in the Supabase SQL Editor, then try again.'
+          'Could not save changes. Run supabase/historical/FIX_SUBMISSIONS_MANAGE.sql in the Supabase SQL Editor, then try again.'
       },
       { status: 403 }
     );

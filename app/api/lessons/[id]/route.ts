@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { CLASS_GRADES } from '../../../../lib/classGrades';
 import { formatDatabaseError } from '../../../../lib/supabaseErrors';
-import { requireTeacherApi } from '../../../../lib/lessonApiAuth';
+import { requireTeacher } from '../../../../lib/apiAuth';
 import { revalidateLessonCaches } from '../../../../lib/revalidateLessons';
 
 type UpdateLessonBody = {
@@ -18,8 +18,8 @@ type RouteContext = {
 };
 
 export async function PATCH(request: Request, context: RouteContext) {
-  const auth = await requireTeacherApi();
-  if ('error' in auth && auth.error) {
+  const auth = await requireTeacher();
+  if ('error' in auth) {
     return auth.error;
   }
 
@@ -60,8 +60,8 @@ export async function PATCH(request: Request, context: RouteContext) {
 }
 
 export async function DELETE(_request: Request, context: RouteContext) {
-  const auth = await requireTeacherApi();
-  if ('error' in auth && auth.error) {
+  const auth = await requireTeacher();
+  if ('error' in auth) {
     return auth.error;
   }
 

@@ -12,7 +12,9 @@
     "smoke:build": "node scripts/smoke-build.mjs",
     "smoke:production": "node scripts/smoke-production.mjs",
     "smoke:platform": "node scripts/smoke-platform-health.mjs",
-    "smoke:api-auth": "node scripts/smoke-api-auth.mjs"
+    "smoke:api-auth": "node scripts/smoke-api-auth.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
@@ -25,6 +27,7 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "@types/node": "^20.19.7",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

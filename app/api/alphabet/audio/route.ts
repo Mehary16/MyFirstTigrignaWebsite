@@ -91,7 +91,7 @@ export async function POST(request: Request) {
       const message = uploadError.message.includes('Bucket not found')
         ? BUCKET_SETUP_MESSAGE
         : isRlsError
-          ? 'Storage permission denied. Run supabase/FIX_ALPHABET_AUDIO_STORAGE.sql in the Supabase SQL Editor, then try again.'
+          ? 'Storage permission denied. Run supabase/historical/FIX_ALPHABET_AUDIO_STORAGE.sql in the Supabase SQL Editor, then try again.'
           : uploadError.message;
       return NextResponse.json({ error: message }, { status: 500 });
     }

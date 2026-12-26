@@ -299,7 +299,7 @@ export function formatCombinedNotificationStatus(
   if (!inApp.configured) {
     parts.push(
       inApp.error ??
-        'In-app alerts need supabase/FIX_NOTIFICATIONS.sql and SUPABASE_SERVICE_ROLE_KEY.'
+        'In-app alerts need supabase/historical/FIX_NOTIFICATIONS.sql and SUPABASE_SERVICE_ROLE_KEY.'
     );
   } else if (inApp.created > 0) {
     parts.push(`In-app alert sent to ${inApp.created} student${inApp.created === 1 ? '' : 's'}.`);

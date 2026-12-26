@@ -31,7 +31,10 @@ jobs:
 
       - run: npm run smoke:build
 
-      - name: Start server for API auth smoke
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start server for API auth smoke and E2E
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: example-anon-key
@@ -41,3 +44,4 @@ jobs:
           npm run start -- -p 3099 &
           sleep 8
           SMOKE_BASE_URL=http://localhost:3099 npm run smoke:api-auth
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:3099 npm run test:e2e

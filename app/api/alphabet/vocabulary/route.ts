@@ -9,7 +9,7 @@ import { formatDatabaseError } from '../../../../lib/supabaseErrors';
 const FAMILY_IDS = new Set(TIGRINYA_ALPHABET_FAMILIES.map((family) => family.id));
 
 function vocabularySetupMessage() {
-  return 'Run supabase/FIX_ALPHABET_VOCABULARY.sql in the Supabase SQL Editor, then refresh and try again.';
+  return 'Run supabase/historical/FIX_ALPHABET_VOCABULARY.sql in the Supabase SQL Editor, then refresh and try again.';
 }
 
 function isMissingVocabularyTable(message: string) {

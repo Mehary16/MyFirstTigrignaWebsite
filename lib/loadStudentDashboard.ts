@@ -25,6 +25,7 @@ import {
   findContinueLesson
 } from './dashboardToday';
 import { countRelevantLiveClasses } from './liveClassWindow';
+import { studentDashboardShowsFullView } from './studentDashboardMode';
 import type { User } from '@supabase/supabase-js';
 
 export type StudentDashboardData = {
@@ -54,7 +55,7 @@ export type StudentDashboardData = {
   profileRole: string | null;
 };
 
-export async function loadStudentDashboardData(): Promise<StudentDashboardData> {
+export async function loadStudentDashboardData(view?: string): Promise<StudentDashboardData> {
   const supabase = await createServerSupabaseClient();
   const {
     data: { user }
@@ -92,40 +93,53 @@ export async function loadStudentDashboardData(): Promise<StudentDashboardData> 
 
   const classGrade = normalizeClassGrade(profile?.class_grade);
   const nowMs = Date.now();
+  const showFull = studentDashboardShowsFullView(classGrade, view);
 
-  const [
-    lessons,
-    documentsResult,
-    submissionsResult,
-    gradesResult,
-    assignmentsResult,
-    announcementsResult,
-    liveClassesResult,
-    lessonViewsResult,
-    notificationsResult,
-    unreadNotificationsResult
-  ] = await Promise.all([
+  const [lessons, lessonViewsResult, notificationsResult, unreadNotificationsResult] = await Promise.all([
     loadLessonsForStudent(supabase, classGrade),
-    fetchDocumentsForDisplay(supabase, classGrade),
-    fetchStudentSubmissions(supabase, user.id),
-    fetchStudentGrades(supabase, user.id),
-    fetchAssignments(supabase, classGrade),
-    fetchAnnouncements(supabase, classGrade),
-    fetchLiveClasses(supabase, classGrade),
     fetchLessonViews(supabase, user.id),
     fetchNotificationsForUser(supabase, user.id),
     countUnreadNotifications(supabase, user.id)
   ]);
 
+  const [
+    documentsResult,
+    submissionsResult,
+    gradesResult,
+    assignmentsResult,
+    announcementsResult,
+    liveClassesResult
+  ] = showFull
+    ? await Promise.all([
+        fetchDocumentsForDisplay(supabase, classGrade),
+        fetchStudentSubmissions(supabase, user.id),
+        fetchStudentGrades(supabase, user.id),
+        fetchAssignments(supabase, classGrade),
+        fetchAnnouncements(supabase, classGrade),
+        fetchLiveClasses(supabase, classGrade)
+      ])
+    : await Promise.all([
+        Promise.resolve({ data: [], error: null }),
+        Promise.resolve({ data: [], error: null }),
+        Promise.resolve({ data: [], error: null }),
+        fetchAssignments(supabase, classGrade),
+        Promise.resolve({ data: [], error: null }),
+        Promise.resolve({ data: [], error: null })
+      ]);
+
   const setupMessage = firstQueryError([
     profileError,
-    documentsResult.error,
-    submissionsResult.error,
-    gradesResult.error,
-    assignmentsResult.error,
-    announcementsResult.error,
-    liveClassesResult.error,
-    lessonViewsResult.error
+    ...(showFull
+      ? [
+          documentsResult.error,
+          submissionsResult.error,
+          gradesResult.error,
+          assignmentsResult.error,
+          announcementsResult.error,
+          liveClassesResult.error,
+          lessonViewsResult.error
+        ]
+      : [assignmentsResult.error, lessonViewsResult.error])
   ]);
 
   const displayName = profile?.full_name || user.user_metadata?.full_name || 'Student';

@@ -3,7 +3,7 @@ import { CLASS_GRADES } from '../../../lib/classGrades';
 import { formatCombinedNotificationStatus, formatNotificationStatus, notifyStudentsOfNewContent } from '../../../lib/contentNotifications';
 import { createStudentContentNotifications } from '../../../lib/inAppNotifications';
 import { formatDatabaseError } from '../../../lib/supabaseErrors';
-import { requireTeacherApi } from '../../../lib/lessonApiAuth';
+import { requireTeacher } from '../../../lib/apiAuth';
 import { revalidateLessonCaches } from '../../../lib/revalidateLessons';
 
 type CreateLessonBody = {
@@ -16,8 +16,8 @@ type CreateLessonBody = {
 };
 
 export async function POST(request: Request) {
-  const auth = await requireTeacherApi();
-  if ('error' in auth && auth.error) {
+  const auth = await requireTeacher();
+  if ('error' in auth) {
     return auth.error;
   }
 
